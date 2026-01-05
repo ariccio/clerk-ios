@@ -25,7 +25,7 @@ enum TelemetryEvents {
         samplingRate: Double? = nil
     ) -> TelemetryEventRaw {
         var body: [String: JSON] = ["method": .string(method)]
-        body.merge(payload, uniquingKeysWith: { _, new in new })
+        body.merge(payload, uniquingKeysWith: { (old: JSON, new: JSON) in new })
 
         return TelemetryEventRaw(
             event: "METHOD_INVOKED",
@@ -46,7 +46,7 @@ enum TelemetryEvents {
         samplingRate: Double? = nil
     ) -> TelemetryEventRaw {
         var body: [String: JSON] = ["view": .string(viewName)]
-        body.merge(payload, uniquingKeysWith: { _, new in new })
+        body.merge(payload, uniquingKeysWith: { (old: JSON, new: JSON) in new })
 
         return TelemetryEventRaw(
             event: "VIEW_DID_APPEAR",

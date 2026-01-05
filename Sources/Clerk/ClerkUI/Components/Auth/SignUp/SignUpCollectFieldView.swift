@@ -58,7 +58,7 @@ struct SignUpCollectFieldView: View {
 
     @ViewBuilder
     var textField: some View {
-        @Bindable var authState = authState
+        @Bindable var authState: AuthState = authState
 
         switch field {
         case .emailAddress:
@@ -185,7 +185,7 @@ struct SignUpCollectFieldView: View {
 extension SignUpCollectFieldView {
 
     func updateSignUp() async {
-        guard var signUp else { return }
+        guard var signUp: SignUp else { return }
 
         do {
             switch field {

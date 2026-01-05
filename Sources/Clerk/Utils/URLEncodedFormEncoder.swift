@@ -244,17 +244,17 @@ public final class URLEncodedFormEncoder {
             // myURLProperty -> my_url_property
             //
             // It is assumed, per Swift naming conventions, that the first character of the key is lowercase.
-            var wordStart = key.startIndex
-            var searchRange = key.index(after: wordStart)..<key.endIndex
+            var wordStart: String.Index = key.startIndex
+            var searchRange: Range<String.Index> = key.index(after: wordStart)..<key.endIndex
 
             // Find next uppercase character
-            while let upperCaseRange = key.rangeOfCharacter(from: .uppercaseLetters, options: [], range: searchRange) {
-                let untilUpperCase = wordStart..<upperCaseRange.lowerBound
+            while let upperCaseRange: Range<String.Index> = key.rangeOfCharacter(from: .uppercaseLetters, options: [], range: searchRange) {
+                let untilUpperCase: Range<String.Index> = wordStart..<upperCaseRange.lowerBound
                 words.append(untilUpperCase)
 
                 // Find next lowercase character
                 searchRange = upperCaseRange.lowerBound..<searchRange.upperBound
-                guard let lowerCaseRange = key.rangeOfCharacter(from: .lowercaseLetters, options: [], range: searchRange) else {
+                guard let lowerCaseRange: Range<String.Index> = key.rangeOfCharacter(from: .lowercaseLetters, options: [], range: searchRange) else {
                     // There are no more lower case letters. Just end here.
                     wordStart = searchRange.lowerBound
                     break
@@ -263,7 +263,7 @@ public final class URLEncodedFormEncoder {
                 // Is the next lowercase letter more than 1 after the uppercase?
                 // If so, we encountered a group of uppercase letters that we
                 // should treat as its own word
-                let nextCharacterAfterCapital = key.index(after: upperCaseRange.lowerBound)
+                let nextCharacterAfterCapital: String.Index = key.index(after: upperCaseRange.lowerBound)
                 if lowerCaseRange.lowerBound == nextCharacterAfterCapital {
                     // The next character after capital is a lower case character and therefore not a word boundary.
                     // Continue searching for the next upper case for the boundary.
@@ -271,7 +271,7 @@ public final class URLEncodedFormEncoder {
                 } else {
                     // There was a range of >1 capital letters. Turn those into a word, stopping at the capital before
                     // the lower case character.
-                    let beforeLowerIndex = key.index(before: lowerCaseRange.lowerBound)
+                    let beforeLowerIndex: String.Index = key.index(before: lowerCaseRange.lowerBound)
                     words.append(upperCaseRange.lowerBound..<beforeLowerIndex)
 
                     // Next word starts at the capital before the lowercase we just found
@@ -280,7 +280,7 @@ public final class URLEncodedFormEncoder {
                 searchRange = lowerCaseRange.upperBound..<searchRange.upperBound
             }
             words.append(wordStart..<searchRange.upperBound)
-            let result = words.map { range in
+            let result: String = words.map { (range: Range<String.Index>) -> String in
                 key[range].lowercased()
             }.joined(separator: separator)
 
@@ -1106,8 +1106,8 @@ final class URLEncodedFormSerializer {
 
     func serialize(_ object: URLEncodedFormComponent.Object) -> String {
         var output: [String] = []
-        for (key, component) in object {
-            let value = serialize(component, forKey: key)
+        for (key, component): (String, URLEncodedFormComponent) in object {
+            let value: String = serialize(component, forKey: key)
             output.append(value)
         }
         output = alphabetizeKeyValuePairs ? output.sorted() : output
@@ -1124,8 +1124,8 @@ final class URLEncodedFormSerializer {
     }
 
     func serialize(_ object: URLEncodedFormComponent.Object, forKey key: String) -> String {
-        var segments: [String] = object.map { subKey, value in
-            let keyPath = keyPathEncoding.encodeKeyPath(subKey)
+        var segments: [String] = object.map { (subKey: String, value: URLEncodedFormComponent) -> String in
+            let keyPath: String = keyPathEncoding.encodeKeyPath(subKey)
             return serialize(value, forKey: key + keyPath)
         }
         segments = alphabetizeKeyValuePairs ? segments.sorted() : segments
@@ -1134,8 +1134,8 @@ final class URLEncodedFormSerializer {
     }
 
     func serialize(_ array: [URLEncodedFormComponent], forKey key: String) -> String {
-        var segments: [String] = array.enumerated().map { index, component in
-            let keyPath = arrayEncoding.encode(key, atIndex: index)
+        var segments: [String] = array.enumerated().map { (index: Int, component: URLEncodedFormComponent) -> String in
+            let keyPath: String = arrayEncoding.encode(key, atIndex: index)
             return serialize(component, forKey: keyPath)
         }
         segments = alphabetizeKeyValuePairs ? segments.sorted() : segments
@@ -1144,10 +1144,10 @@ final class URLEncodedFormSerializer {
     }
 
     func escape(_ query: String) -> String {
-        var allowedCharactersWithSpace = allowedCharacters
+        var allowedCharactersWithSpace: CharacterSet = allowedCharacters
         allowedCharactersWithSpace.insert(charactersIn: " ")
-        let escapedQuery = query.addingPercentEncoding(withAllowedCharacters: allowedCharactersWithSpace) ?? query
-        let spaceEncodedQuery = spaceEncoding.encode(escapedQuery)
+        let escapedQuery: String = query.addingPercentEncoding(withAllowedCharacters: allowedCharactersWithSpace) ?? query
+        let spaceEncodedQuery: String = spaceEncoding.encode(escapedQuery)
 
         return spaceEncodedQuery
     }
@@ -1171,9 +1171,9 @@ extension CharacterSet {
     /// query strings to include a URL. Therefore, all "reserved" characters with the exception of "?" and "/"
     /// should be percent-escaped in the query string.
     public static let afURLQueryAllowed: CharacterSet = {
-        let generalDelimitersToEncode = ":#[]@"  // does not include "?" or "/" due to RFC 3986 - Section 3.4
-        let subDelimitersToEncode = "!$&'()*+,;="
-        let encodableDelimiters = CharacterSet(charactersIn: "\(generalDelimitersToEncode)\(subDelimitersToEncode)")
+        let generalDelimitersToEncode: String = ":#[]@"  // does not include "?" or "/" due to RFC 3986 - Section 3.4
+        let subDelimitersToEncode: String = "!$&'()*+,;="
+        let encodableDelimiters: CharacterSet = CharacterSet(charactersIn: "\(generalDelimitersToEncode)\(subDelimitersToEncode)")
 
         return CharacterSet.urlQueryAllowed.subtracting(encodableDelimiters)
     }()

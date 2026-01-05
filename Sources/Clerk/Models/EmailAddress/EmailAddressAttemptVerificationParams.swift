@@ -25,7 +25,8 @@ extension EmailAddress {
         internal var requestBody: RequestBody {
             switch self {
             case .emailCode(let code):
-                return .init(code: code)
+                let body: RequestBody = .init(code: code)
+                return body
             }
         }
 

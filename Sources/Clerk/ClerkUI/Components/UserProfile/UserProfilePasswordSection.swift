@@ -43,7 +43,7 @@ struct UserProfilePasswordSection: View {
         } header: {
             UserProfileSectionHeader(text: "PASSWORD")
         }
-        .sheet(item: $passwordAction) { action in
+        .sheet(item: $passwordAction) { (action: PasswordAction) in
             UserProfileChangePasswordView(isAddingPassword: action == .add)
         }
     }

@@ -44,7 +44,7 @@ extension JSON: Codable {
 
     public func encode(to encoder: Encoder) throws {
 
-        var container = encoder.singleValueContainer()
+        var container: SingleValueEncodingContainer = encoder.singleValueContainer()
 
         switch self {
         case let .array(array):
@@ -64,17 +64,17 @@ extension JSON: Codable {
 
     public init(from decoder: Decoder) throws {
 
-        let container = try decoder.singleValueContainer()
+        let container: SingleValueDecodingContainer = try decoder.singleValueContainer()
 
-        if let object = try? container.decode([String: JSON].self) {
+        if let object: [String: JSON] = try? container.decode([String: JSON].self) {
             self = .object(object)
-        } else if let array = try? container.decode([JSON].self) {
+        } else if let array: [JSON] = try? container.decode([JSON].self) {
             self = .array(array)
-        } else if let string = try? container.decode(String.self) {
+        } else if let string: String = try? container.decode(String.self) {
             self = .string(string)
-        } else if let bool = try? container.decode(Bool.self) {
+        } else if let bool: Bool = try? container.decode(Bool.self) {
             self = .bool(bool)
-        } else if let number = try? container.decode(Double.self) {
+        } else if let number: Double = try? container.decode(Double.self) {
             self = .number(number)
         } else if container.decodeNil() {
             self = .null
@@ -99,7 +99,7 @@ extension JSON: CustomDebugStringConvertible {
         case .null:
             return "null"
         default:
-            let encoder = JSONEncoder()
+            let encoder: JSONEncoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted]
             return try! String(data: encoder.encode(self), encoding: .utf8)!
         }
@@ -137,9 +137,9 @@ extension JSON {
         case let bool as Bool:
             self = .bool(bool)
         case let array as [Any]:
-            self = .array(try array.map(JSON.init))
+            self = .array(try array.map { (value: Any) -> JSON in try JSON(value) })
         case let dict as [String: Any]:
-            self = .object(try dict.mapValues(JSON.init))
+            self = .object(try dict.mapValues { (value: Any) -> JSON in try JSON(value) })
         default:
             throw InitializationError()
         }
@@ -181,7 +181,7 @@ extension JSON: ExpressibleByDictionaryLiteral {
 
     public init(dictionaryLiteral elements: (String, JSON)...) {
         var object: [String: JSON] = [:]
-        for (k, v) in elements {
+        for (k, v): (String, JSON) in elements {
             object[k] = v
         }
         self = .object(object)
@@ -219,7 +219,7 @@ extension NSNumber {
     ///
     /// - seealso: https://stackoverflow.com/a/49641315/3589408
     fileprivate var isBool: Bool {
-        let objCType = String(cString: self.objCType)
+        let objCType: String = String(cString: self.objCType)
         if (self.compare(trueNumber) == .orderedSame && objCType == trueObjCType) || (self.compare(falseNumber) == .orderedSame && objCType == falseObjCType) {
             return true
         } else {
@@ -228,10 +228,10 @@ extension NSNumber {
     }
 }
 
-private let trueNumber = NSNumber(value: true)
-private let falseNumber = NSNumber(value: false)
-private let trueObjCType = String(cString: trueNumber.objCType)
-private let falseObjCType = String(cString: falseNumber.objCType)
+private let trueNumber: NSNumber = NSNumber(value: true)
+private let falseNumber: NSNumber = NSNumber(value: false)
+private let trueObjCType: String = String(cString: trueNumber.objCType)
+private let falseObjCType: String = String(cString: falseNumber.objCType)
 
 // MARK: - Merging
 
@@ -256,18 +256,18 @@ extension JSON {
 
         var merged: [String: JSON] = [:]
 
-        // Add keys from old not present in new (“no change” case).
-        for (key, val) in lhs where rhs[key] == nil {
+        // Add keys from old not present in new ("no change" case).
+        for (key, val): (String, JSON) in lhs where rhs[key] == nil {
             merged[key] = val
         }
 
-        // Add keys from new not present in old (“create” case).
-        for (key, val) in rhs where lhs[key] == nil {
+        // Add keys from new not present in old ("create" case).
+        for (key, val): (String, JSON) in rhs where lhs[key] == nil {
             merged[key] = val
         }
 
         // For keys present in both old and new, apply merge recursively to their values.
-        for key in lhs.keys where rhs[key] != nil {
+        for key: String in lhs.keys where rhs[key] != nil {
             merged[key] = lhs[key]?.merging(with: rhs[key]!)
         }
 

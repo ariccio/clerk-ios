@@ -13,13 +13,13 @@ import PhoneNumberKit
 
 extension String {
     var formattedAsPhoneNumberIfPossible: String {
-        let utility = Container.shared.phoneNumberUtility()
-        let partialFormatter = PartialFormatter(utility: utility, withPrefix: true)
+        let utility: PhoneNumberUtility = Container.shared.phoneNumberUtility()
+        let partialFormatter: PartialFormatter = PartialFormatter(utility: utility, withPrefix: true)
         return partialFormatter.formatPartial(self).nonBreaking
     }
 
     var isPhoneNumber: Bool {
-        let utility = Container.shared.phoneNumberUtility()
+        let utility: PhoneNumberUtility = Container.shared.phoneNumberUtility()
         return utility.isValidPhoneNumber(self)
     }
 }

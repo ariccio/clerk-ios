@@ -54,7 +54,7 @@ struct UserProfilePasskeyRow: View {
 
                 AsyncButton(role: .destructive) {
                     removeResource = .passkey(passkey)
-                } label: { isRunning in
+                } label: { (isRunning: Bool) in
                     Text("Remove", bundle: .module)
                 }
 
@@ -87,14 +87,14 @@ struct UserProfilePasskeyRow: View {
             actions: {
                 AsyncButton(role: .destructive) {
                     await removeResource()
-                } label: { isRunning in
+                } label: { (isRunning: Bool) in
                     Text(removeResource?.title ?? "", bundle: .module)
                 }
-                .onIsRunningChanged { isLoading = $0 }
+                .onIsRunningChanged { (isLoadingValue: Bool) in isLoading = isLoadingValue }
             }
         )
-        .onChange(of: removeResource) {
-            if $1 != nil { isConfirmingRemoval = true }
+        .onChange(of: removeResource) { (_ oldValue: RemoveResource?, _ newValue: RemoveResource?) in
+            if newValue != nil { isConfirmingRemoval = true }
         }
         .animation(.default, value: isLoading)
     }
@@ -107,7 +107,7 @@ extension UserProfilePasskeyRow {
 
         do {
             try await removeResource?.deleteAction()
-        } catch {
+        } catch let error as Error {
             self.error = error
             ClerkLogger.error("Failed to remove passkey resource", error: error)
         }

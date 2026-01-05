@@ -413,14 +413,14 @@ extension SignIn {
 
     /// The first factor for the identifier that was used to initiate the SignIn
     func identifyingFirstFactor(strategy: PrepareFirstFactorStrategy) -> Factor? {
-        supportedFirstFactors?.first(where: { factor in
+        supportedFirstFactors?.first(where: { (factor: Factor) -> Bool in
             factor.strategy == strategy.strategy && factor.safeIdentifier == identifier
         })
     }
 
     /// The second factor matching the specified strategy.
     func identifyingSecondFactor(strategy: PrepareSecondFactorStrategy) -> Factor? {
-        supportedSecondFactors?.first(where: { factor in
+        supportedSecondFactors?.first(where: { (factor: Factor) -> Bool in
             factor.strategy == strategy.strategy && factor.safeIdentifier == identifier
         })
     }

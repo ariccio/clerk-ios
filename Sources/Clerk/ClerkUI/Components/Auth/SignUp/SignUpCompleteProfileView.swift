@@ -46,19 +46,19 @@ struct SignUpCompleteProfileView: View {
 
     // Find the first missing field that's empty
     func firstEmptyMissingField() -> Field? {
-        Field.allCases.first { field in
+        Field.allCases.first { (field: Field) in
             fieldIsMissing(field) && textForField(field).isEmptyTrimmed
         }
     }
 
     // Get the first missing field (fallback)
     func firstMissingField() -> Field? {
-        Field.allCases.first { fieldIsMissing($0) }
+        Field.allCases.first { (field: Field) in fieldIsMissing(field) }
     }
 
     // Get the last missing field
     func lastMissingField() -> Field? {
-        Field.allCases.last { fieldIsMissing($0) }
+        Field.allCases.last { (field: Field) in fieldIsMissing(field) }
     }
 
     // Determine the submit label for each field
@@ -67,12 +67,12 @@ struct SignUpCompleteProfileView: View {
     }
 
     func nextMissingField(after currentField: Field) -> Field? {
-        guard let currentIndex = Field.allCases.firstIndex(of: currentField) else {
+        guard let currentIndex: Int = Field.allCases.firstIndex(of: currentField) else {
             return nil
         }
 
-        let fieldsAfterCurrent = Field.allCases.dropFirst(currentIndex + 1)
-        return fieldsAfterCurrent.first { fieldIsMissing($0) }
+        let fieldsAfterCurrent: ArraySlice<Field> = Field.allCases.dropFirst(currentIndex + 1)
+        return fieldsAfterCurrent.first { (field: Field) in fieldIsMissing(field) }
     }
 
     func handleReturnKey() {
@@ -124,7 +124,7 @@ struct SignUpCompleteProfileView: View {
     }
 
     var body: some View {
-        @Bindable var authState = authState
+        @Bindable var authState: AuthState = authState
 
         ScrollView {
             VStack(spacing: 32) {
@@ -217,10 +217,10 @@ struct SignUpCompleteProfileView: View {
 extension SignUpCompleteProfileView {
 
     func updateSignUp() async {
-        guard var signUp else { return }
+        guard var signUp: SignUp else { return }
 
         do {
-            var params = SignUp.UpdateParams()
+            var params: SignUp.UpdateParams = SignUp.UpdateParams()
 
             if fieldIsMissing(.firstName) {
                 params.firstName = authState.signUpFirstName

@@ -85,12 +85,12 @@ struct ClerkTextField: View {
                     .animation(.default.delay(0.2)) {
                         $0.opacity(isFocusedOrFilled ? 1 : 0.0001)
                     }
-                    .onChange(of: focused) { oldValue, newValue in
+                    .onChange(of: focused) { (oldValue: Field?, newValue: Field?) in
                         if newValue != nil {
                             focused = revealText ? .regular : .secure
                         }
                     }
-                    .onChange(of: revealText) { oldValue, newValue in
+                    .onChange(of: revealText) { (oldValue: Bool, newValue: Bool) in
                         if focused == .regular {
                             focused = .secure
                         } else if focused == .secure {

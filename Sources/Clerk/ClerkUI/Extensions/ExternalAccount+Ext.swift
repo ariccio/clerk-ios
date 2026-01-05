@@ -22,7 +22,7 @@ extension ExternalAccount {
     }
 
     var fullName: String? {
-        let fullName = [firstName, lastName]
+        let fullName: String = [firstName, lastName]
             .compactMap(\.self)
             .joined(separator: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines)

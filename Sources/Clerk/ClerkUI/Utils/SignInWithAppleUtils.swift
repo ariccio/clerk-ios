@@ -14,12 +14,12 @@ enum SignInWithAppleUtils {
 
     @discardableResult @MainActor
     static func signIn() async throws -> TransferFlowResult {
-        let credential = try await SignInWithAppleHelper.getAppleIdCredential()
-        let idToken = credential.tokenString
+        let credential: ASAuthorizationAppleIDCredential = try await SignInWithAppleHelper.getAppleIdCredential()
+        let idToken: String = credential.tokenString
 
         if Clerk.shared.environment.signUpIsPublic {
-            let firstName = credential.fullName?.givenName.nilIfEmpty
-            let lastName = credential.fullName?.familyName.nilIfEmpty
+            let firstName: String? = credential.fullName?.givenName.nilIfEmpty
+            let lastName: String? = credential.fullName?.familyName.nilIfEmpty
             return try await SignUp.authenticateWithIdToken(provider: .apple, idToken: idToken, firstName: firstName, lastName: lastName)
         } else {
             return try await SignIn.authenticateWithIdToken(provider: .apple, idToken: idToken)
@@ -31,7 +31,8 @@ enum SignInWithAppleUtils {
 extension ASAuthorizationAppleIDCredential {
 
   var tokenString: String {
-    identityToken.flatMap({ String(data: $0, encoding: .utf8) }) ?? ""
+    let token: String? = identityToken.flatMap({ (data: Data) in String(data: data, encoding: .utf8) })
+    return token ?? ""
   }
 
 }

@@ -11,28 +11,28 @@ import Foundation
 
 extension Factor {
 
-    private static let strategySortOrderPasswordPref = [
+    private static let strategySortOrderPasswordPref: [String] = [
         "passkey",
         "password",
         "email_code",
         "phone_code"
     ]
 
-    private static let strategySortOrderOtpPref = [
+    private static let strategySortOrderOtpPref: [String] = [
         "email_code",
         "phone_code",
         "passkey",
         "password"
     ]
 
-    private static let strategySortOrderAllStrategies = [
+    private static let strategySortOrderAllStrategies: [String] = [
         "email_code",
         "phone_code",
         "passkey",
         "password"
     ]
 
-    private static let strategySortOrderBackupCodePref = [
+    private static let strategySortOrderBackupCodePref: [String] = [
         "totp",
         "phone_code",
         "backup_code"
@@ -43,8 +43,8 @@ extension Factor {
         public var order: SortOrder = .forward
 
         public func compare(_ lhs: Factor, _ rhs: Factor) -> ComparisonResult {
-            guard let order1 = strategySortOrderPasswordPref.firstIndex(of: lhs.strategy),
-                let order2 = strategySortOrderPasswordPref.firstIndex(of: rhs.strategy)
+            guard let order1: Array<String>.Index = strategySortOrderPasswordPref.firstIndex(of: lhs.strategy),
+                let order2: Array<String>.Index = strategySortOrderPasswordPref.firstIndex(of: rhs.strategy)
             else {
                 return .orderedSame
             }
@@ -57,8 +57,8 @@ extension Factor {
         public var order: SortOrder = .forward
 
         public func compare(_ lhs: Factor, _ rhs: Factor) -> ComparisonResult {
-            guard let order1 = strategySortOrderOtpPref.firstIndex(of: lhs.strategy),
-                let order2 = strategySortOrderOtpPref.firstIndex(of: rhs.strategy)
+            guard let order1: Array<String>.Index = strategySortOrderOtpPref.firstIndex(of: lhs.strategy),
+                let order2: Array<String>.Index = strategySortOrderOtpPref.firstIndex(of: rhs.strategy)
             else {
                 return .orderedSame
             }
@@ -71,8 +71,8 @@ extension Factor {
         public var order: SortOrder = .forward
 
         public func compare(_ lhs: Factor, _ rhs: Factor) -> ComparisonResult {
-            guard let order1 = strategySortOrderBackupCodePref.firstIndex(of: lhs.strategy),
-                let order2 = strategySortOrderBackupCodePref.firstIndex(of: rhs.strategy)
+            guard let order1: Array<String>.Index = strategySortOrderBackupCodePref.firstIndex(of: lhs.strategy),
+                let order2: Array<String>.Index = strategySortOrderBackupCodePref.firstIndex(of: rhs.strategy)
             else {
                 return .orderedSame
             }
@@ -85,8 +85,8 @@ extension Factor {
         public var order: SortOrder = .forward
 
         public func compare(_ lhs: Factor, _ rhs: Factor) -> ComparisonResult {
-            guard let order1 = strategySortOrderAllStrategies.firstIndex(of: lhs.strategy),
-                let order2 = strategySortOrderAllStrategies.firstIndex(of: rhs.strategy)
+            guard let order1: Array<String>.Index = strategySortOrderAllStrategies.firstIndex(of: lhs.strategy),
+                let order2: Array<String>.Index = strategySortOrderAllStrategies.firstIndex(of: rhs.strategy)
             else {
                 return .orderedSame
             }
@@ -94,10 +94,10 @@ extension Factor {
         }
     }
 
-    public static let passwordPrefComparator = PasswordPrefComparator()
-    public static let otpPrefComparator = OtpPrefComparator()
-    public static let backupCodePrefComparator = BackupCodePrefComparator()
-    public static let allStrategiesButtonsComparator = AllStrategiesButtonsComparator()
+    public static let passwordPrefComparator: PasswordPrefComparator = PasswordPrefComparator()
+    public static let otpPrefComparator: OtpPrefComparator = OtpPrefComparator()
+    public static let backupCodePrefComparator: BackupCodePrefComparator = BackupCodePrefComparator()
+    public static let allStrategiesButtonsComparator: AllStrategiesButtonsComparator = AllStrategiesButtonsComparator()
 }
 
 #endif

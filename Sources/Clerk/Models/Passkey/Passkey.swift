@@ -51,20 +51,26 @@ extension Passkey {
     // MARK: - Private Properties
 
     var nonceJSON: JSON? {
-        verification?.nonce?.toJSON()
+        let json: JSON? = verification?.nonce?.toJSON()
+        return json
     }
 
     var challenge: Data? {
-        let challengeString = nonceJSON?.challenge?.stringValue
-        return challengeString?.dataFromBase64URL()
+        let challengeString: String? = nonceJSON?.challenge?.stringValue
+        let data: Data? = challengeString?.dataFromBase64URL()
+        return data
     }
 
     var username: String? {
-        nonceJSON?.user?.name?.stringValue
+        let name: String? = nonceJSON?.user?.name?.stringValue
+        return name
     }
 
     var userId: Data? {
-        nonceJSON?.user?.id?.stringValue?.base64URLFromBase64String().dataFromBase64URL()
+        let idString: String? = nonceJSON?.user?.id?.stringValue
+        let base64String: String? = idString?.base64URLFromBase64String()
+        let data: Data? = base64String?.dataFromBase64URL()
+        return data
     }
 
 }
@@ -100,7 +106,7 @@ extension Passkey {
 extension Passkey {
 
     static var mock: Passkey {
-        Passkey(
+        let passkey: Passkey = Passkey(
             id: "1",
             name: "iCloud Keychain",
             verification: .mockPasskeyVerifiedVerification,
@@ -108,6 +114,7 @@ extension Passkey {
             updatedAt: Date(timeIntervalSinceReferenceDate: 1234567890),
             lastUsedAt: Date(timeIntervalSinceReferenceDate: 1234567890)
         )
+        return passkey
     }
 
 }

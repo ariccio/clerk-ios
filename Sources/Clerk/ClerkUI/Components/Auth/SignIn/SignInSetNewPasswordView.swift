@@ -90,7 +90,7 @@ struct SignInSetNewPasswordView: View {
 
                     AsyncButton {
                         await setNewPassword()
-                    } label: { isRunning in
+                    } label: { (isRunning: Bool) in
                         HStack(spacing: 4) {
                             Text("Reset password", bundle: .module)
                         }
@@ -128,7 +128,7 @@ extension SignInSetNewPasswordView {
                 throw ClerkClientError(message: "Passwords don't match.")
             }
 
-            guard var signIn else {
+            guard var signIn: SignIn = clerk.client?.signIn else {
                 authState.path = []
                 return
             }

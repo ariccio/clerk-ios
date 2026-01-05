@@ -120,7 +120,7 @@ extension PhoneNumber {
 extension PhoneNumber {
 
     static var mock: PhoneNumber {
-        PhoneNumber(
+        let phone: PhoneNumber = PhoneNumber(
             id: "1",
             phoneNumber: "+15555550100",
             reservedForSecondFactor: false,
@@ -129,10 +129,11 @@ extension PhoneNumber {
             linkedTo: nil,
             backupCodes: nil
         )
+        return phone
     }
 
     static var mock2: PhoneNumber {
-        PhoneNumber(
+        let phone: PhoneNumber = PhoneNumber(
             id: "2",
             phoneNumber: "+15555550101",
             reservedForSecondFactor: false,
@@ -141,10 +142,11 @@ extension PhoneNumber {
             linkedTo: nil,
             backupCodes: nil
         )
+        return phone
     }
 
     static var mockMfa: PhoneNumber {
-        PhoneNumber(
+        let phone: PhoneNumber = PhoneNumber(
             id: "3",
             phoneNumber: "+15555550102",
             reservedForSecondFactor: true,
@@ -153,6 +155,7 @@ extension PhoneNumber {
             linkedTo: nil,
             backupCodes: nil
         )
+        return phone
     }
 
 }

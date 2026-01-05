@@ -19,29 +19,31 @@ extension Container {
 
 struct PasskeyService {
 
-    var create: @MainActor () async throws -> Passkey = {
-        let request = Request<ClientResponse<Passkey>>.init(
+    var create: @MainActor () async throws -> Passkey = { () -> Passkey in
+        let request: Request<ClientResponse<Passkey>> = Request<ClientResponse<Passkey>>.init(
             path: "/v1/me/passkeys",
             method: .post,
             query: [("_clerk_session_id", value: Clerk.shared.session?.id)]
         )
-        
-        return try await Container.shared.apiClient().send(request).value.response
+
+        let response: ClientResponse<Passkey> = try await Container.shared.apiClient().send(request).value
+        return response.response
     }
 
-    var update: @MainActor (_ passkeyId: String, _ name: String) async throws -> Passkey = { passkeyId, name in
-        let request = Request<ClientResponse<Passkey>>.init(
+    var update: @MainActor (_ passkeyId: String, _ name: String) async throws -> Passkey = { (passkeyId: String, name: String) -> Passkey in
+        let request: Request<ClientResponse<Passkey>> = Request<ClientResponse<Passkey>>.init(
             path: "/v1/me/passkeys/\(passkeyId)",
             method: .patch,
             query: [("_clerk_session_id", value: Clerk.shared.session?.id)],
             body: ["name": name]
         )
-        
-        return try await Container.shared.apiClient().send(request).value.response
+
+        let response: ClientResponse<Passkey> = try await Container.shared.apiClient().send(request).value
+        return response.response
     }
 
-    var attemptVerification: @MainActor (_ passkeyId: String, _ credential: String) async throws -> Passkey = { passkeyId, credential in
-        let request = Request<ClientResponse<Passkey>>.init(
+    var attemptVerification: @MainActor (_ passkeyId: String, _ credential: String) async throws -> Passkey = { (passkeyId: String, credential: String) -> Passkey in
+        let request: Request<ClientResponse<Passkey>> = Request<ClientResponse<Passkey>>.init(
             path: "/v1/me/passkeys/\(passkeyId)/attempt_verification",
             method: .post,
             query: [("_clerk_session_id", value: Clerk.shared.session?.id)],
@@ -50,18 +52,20 @@ struct PasskeyService {
                 "public_key_credential": credential
             ]
         )
-        
-        return try await Container.shared.apiClient().send(request).value.response
+
+        let response: ClientResponse<Passkey> = try await Container.shared.apiClient().send(request).value
+        return response.response
     }
 
-    var delete: @MainActor (_ passkeyId: String) async throws -> DeletedObject = { passkeyId in
-        let request = Request<ClientResponse<DeletedObject>>.init(
+    var delete: @MainActor (_ passkeyId: String) async throws -> DeletedObject = { (passkeyId: String) -> DeletedObject in
+        let request: Request<ClientResponse<DeletedObject>> = Request<ClientResponse<DeletedObject>>.init(
             path: "/v1/me/passkeys/\(passkeyId)",
             method: .delete,
             query: [("_clerk_session_id", value: Clerk.shared.session?.id)]
         )
-        
-        return try await Container.shared.apiClient().send(request).value.response
+
+        let response: ClientResponse<DeletedObject> = try await Container.shared.apiClient().send(request).value
+        return response.response
     }
 
 }

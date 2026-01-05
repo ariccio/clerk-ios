@@ -16,11 +16,11 @@ extension PhoneNumberKit.PhoneNumberUtility {
     var allCountries: [CountryCodePickerViewController.Country] {
         self
             .allCountries()
-            .compactMap({
-                CountryCodePickerViewController.Country(for: $0, with: self)
+            .compactMap({ (country: String) -> CountryCodePickerViewController.Country? in
+                CountryCodePickerViewController.Country(for: country, with: self)
             })
-            .sorted(by: {
-                $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+            .sorted(by: { (lhs: CountryCodePickerViewController.Country, rhs: CountryCodePickerViewController.Country) -> Bool in
+                lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
             })
     }
 
@@ -29,7 +29,9 @@ extension PhoneNumberKit.PhoneNumberUtility {
 extension Container {
 
     var phoneNumberUtility: Factory<PhoneNumberUtility> {
-        self { PhoneNumberUtility() }
+        self { () -> PhoneNumberUtility in
+            PhoneNumberUtility()
+        }
     }
 
 }

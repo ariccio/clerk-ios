@@ -20,8 +20,8 @@ struct UserProfilePasskeySection: View {
     }
 
     var sortedPasskeys: [Passkey] {
-        guard let user else { return [] }
-        return user.passkeys.sorted { lhs, rhs in
+        guard let user: User = user else { return [] }
+        return user.passkeys.sorted { (lhs: Passkey, rhs: Passkey) -> Bool in
             lhs.createdAt < rhs.createdAt
         }
     }
@@ -47,11 +47,11 @@ struct UserProfilePasskeySection: View {
 
 extension UserProfilePasskeySection {
     func createPasskey() async {
-        guard let user else { return }
+        guard let user: User = user else { return }
 
         do {
             try await user.createPasskey()
-        } catch {
+        } catch let error as Error {
             if error.isUserCancelledError { return }
             self.error = error
             ClerkLogger.error("Failed to create passkey", error: error)

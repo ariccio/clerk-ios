@@ -70,7 +70,7 @@ struct SignInFactorOnePasswordView: View {
 
                     AsyncButton {
                         await submitPassword()
-                    } label: { isRunning in
+                    } label: { (isRunning: Bool) in
                         HStack(spacing: 4) {
                             Text("Continue", bundle: .module)
                             Image("icon-triangle-right", bundle: .module)
@@ -149,7 +149,7 @@ extension SignInFactorOnePasswordView {
         isFocused = false
 
         do {
-            guard var signIn else {
+            guard var signIn: SignIn = clerk.client?.signIn else {
                 authState.path = []
                 return
             }

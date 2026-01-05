@@ -25,7 +25,7 @@ struct UserProfileDeviceRow: View {
     var body: some View {
         HStack(spacing: 16) {
             HStack(alignment: .top) {
-                if let activity = session.latestActivity {
+                if let activity: SessionActivity = session.latestActivity {
                     activity.deviceImage
                         .resizable()
                         .scaledToFit()

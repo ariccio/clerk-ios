@@ -20,8 +20,8 @@ extension Container {
 struct EnvironmentService {
 
     var get: @MainActor () async throws -> Clerk.Environment = {
-        let request = Request<Clerk.Environment>(path: "/v1/environment")
-        let environment = try await Container.shared.apiClient().send(request).value
+        let request: Request<Clerk.Environment> = Request<Clerk.Environment>(path: "/v1/environment")
+        let environment: Clerk.Environment = try await Container.shared.apiClient().send(request).value
         Clerk.shared.environment = environment
         return environment
     }

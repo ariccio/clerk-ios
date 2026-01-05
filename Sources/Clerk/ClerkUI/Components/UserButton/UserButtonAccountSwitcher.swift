@@ -21,7 +21,7 @@ struct UserButtonAccountSwitcher: View {
 
     var sessions: [Session] {
         (clerk.client?.sessions ?? [])
-            .sorted { lhs, rhs in
+            .sorted { (lhs: Session, rhs: Session) in
                 if lhs.id == clerk.session?.id {
                     return true
                 } else if rhs.id == clerk.session?.id {
@@ -68,11 +68,11 @@ struct UserButtonAccountSwitcher: View {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(spacing: 0) {
-                        ForEach(sessions) { session in
+                        ForEach(sessions) { (session: Session) in
                             if let user = session.user {
                                 AsyncButton {
                                     await setActiveSession(session)
-                                } label: { isRunning in
+                                } label: { (isRunning: Bool) in
                                     HStack {
                                         UserPreviewView(user: user)
                                         Spacer()
@@ -118,7 +118,7 @@ struct UserButtonAccountSwitcher: View {
 
                         AsyncButton {
                             await signOutOfAllAccounts()
-                        } label: { isRunning in
+                        } label: { (isRunning: Bool) in
                             UserProfileRowView(icon: "icon-sign-out", text: "Sign out of all accounts")
                                 .overlayProgressView(isActive: isRunning)
                         }
@@ -132,10 +132,10 @@ struct UserButtonAccountSwitcher: View {
                     }
                     .onGeometryChange(
                         for: CGFloat.self,
-                        of: { proxy in
+                        of: { (proxy: GeometryProxy) in
                             proxy.size.height
                         },
-                        action: { newValue in
+                        action: { (newValue: CGFloat) in
                             contentHeight = newValue + UITabBarController().tabBar.frame.size.height + extraContentHeight
                         })
                 }

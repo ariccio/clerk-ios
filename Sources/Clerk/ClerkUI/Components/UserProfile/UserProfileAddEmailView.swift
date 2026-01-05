@@ -32,7 +32,7 @@ struct UserProfileAddEmailView: View {
 
     init(desintation: Destination? = nil) {
         if case .verify(let email) = desintation {
-            var path = NavigationPath()
+            var path: NavigationPath = NavigationPath()
             path.append(Destination.verify(email))
             _path = State(initialValue: path)
         }
@@ -101,8 +101,8 @@ struct UserProfileAddEmailView: View {
                         .foregroundStyle(theme.colors.foreground)
                 }
             }
-            .navigationDestination(for: Destination.self) {
-                switch $0 {
+            .navigationDestination(for: Destination.self) { destination in
+                switch destination {
                 case .verify(let email):
                     UserProfileVerifyView(
                         mode: .email(email)
@@ -126,7 +126,7 @@ extension UserProfileAddEmailView {
         guard let user else { return }
 
         do {
-            let emailAddress = try await user.createEmailAddress(email)
+            let emailAddress: EmailAddress = try await user.createEmailAddress(email)
             path.append(Destination.verify(emailAddress))
         } catch {
             self.error = error

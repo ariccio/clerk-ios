@@ -84,7 +84,7 @@ public extension JWT {
     /// - Parameter name: Name of the claim in the JWT.
     /// - Returns: A ``Claim`` instance.
     func claim(name: String) -> Claim {
-        let value = self.body[name]
+        let value: Any? = self.body[name]
         return Claim(value: value)
     }
 
@@ -131,7 +131,7 @@ struct DecodedJWT: JWT {
     let string: String
 
     init(jwt: String) throws {
-        let parts = jwt.components(separatedBy: ".")
+        let parts: [String] = jwt.components(separatedBy: ".")
         guard parts.count == 3 else {
             throw JWTDecodeError.invalidPartCount(jwt, parts.count)
         }
@@ -151,7 +151,7 @@ struct DecodedJWT: JWT {
     var identifier: String? { return claim(name: "jti").string }
 
     var expired: Bool {
-        guard let date = self.expiresAt else {
+        guard let date: Date = self.expiresAt else {
             return false
         }
         return date.compare(Date()) != ComparisonResult.orderedDescending
@@ -192,8 +192,8 @@ public struct Claim {
 
     /// Value of the claim as `Double`.
     public var double: Double? {
-        var double: Double?
-        if let string = self.string {
+        var double: Double? = nil
+        if let string: String = self.string {
             double = Double(string)
         } else if self.boolean == nil {
             double = self.value as? Double
@@ -203,10 +203,10 @@ public struct Claim {
 
     /// Value of the claim as `Int`.
     public var integer: Int? {
-        var integer: Int?
-        if let string = self.string {
+        var integer: Int? = nil
+        if let string: String = self.string {
             integer = Int(string)
-        } else if let double = self.double {
+        } else if let double: Double = self.double {
             integer = Int(double)
         } else if self.boolean == nil {
             integer = self.value as? Int
@@ -222,10 +222,10 @@ public struct Claim {
 
     /// Value of the claim as `[String]`.
     public var array: [String]? {
-        if let array = self.value as? [String] {
+        if let array: [String] = self.value as? [String] {
             return array
         }
-        if let value = self.string {
+        if let value: String = self.string {
             return [value]
         }
         return nil
@@ -234,27 +234,27 @@ public struct Claim {
 }
 
 private func base64UrlDecode(_ value: String) -> Data? {
-    var base64 =
+    var base64: String =
         value
         .replacingOccurrences(of: "-", with: "+")
         .replacingOccurrences(of: "_", with: "/")
-    let length = Double(base64.lengthOfBytes(using: String.Encoding.utf8))
-    let requiredLength = 4 * ceil(length / 4.0)
-    let paddingLength = requiredLength - length
+    let length: Double = Double(base64.lengthOfBytes(using: String.Encoding.utf8))
+    let requiredLength: Double = 4 * ceil(length / 4.0)
+    let paddingLength: Double = requiredLength - length
     if paddingLength > 0 {
-        let padding = "".padding(toLength: Int(paddingLength), withPad: "=", startingAt: 0)
+        let padding: String = "".padding(toLength: Int(paddingLength), withPad: "=", startingAt: 0)
         base64 += padding
     }
     return Data(base64Encoded: base64, options: .ignoreUnknownCharacters)
 }
 
 private func decodeJWTPart(_ value: String) throws -> [String: Any] {
-    guard let bodyData = base64UrlDecode(value) else {
+    guard let bodyData: Data = base64UrlDecode(value) else {
         throw JWTDecodeError.invalidBase64URL(value)
     }
 
-    guard let json = try? JSONSerialization.jsonObject(with: bodyData, options: []),
-        let payload = json as? [String: Any]
+    guard let json: Any = try? JSONSerialization.jsonObject(with: bodyData, options: []),
+        let payload: [String: Any] = json as? [String: Any]
     else {
         throw JWTDecodeError.invalidJSON(value)
     }
@@ -288,13 +288,15 @@ public enum JWTDecodeError: LocalizedError, CustomDebugStringConvertible {
     ///
     /// - Important: You should avoid displaying the error description to the user, it's meant for **debugging** only.
     public var debugDescription: String {
+        let description: String
         switch self {
         case .invalidJSON(let value):
-            return "Failed to parse JSON from Base64URL value \(value)."
+            description = "Failed to parse JSON from Base64URL value \(value)."
         case .invalidPartCount(let jwt, let parts):
-            return "The JWT \(jwt) has \(parts) parts when it should have 3 parts."
+            description = "The JWT \(jwt) has \(parts) parts when it should have 3 parts."
         case .invalidBase64URL(let value):
-            return "Failed to decode Base64URL value \(value)."
+            description = "Failed to decode Base64URL value \(value)."
         }
+        return description
     }
 }

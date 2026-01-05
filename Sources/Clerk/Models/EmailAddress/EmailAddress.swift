@@ -109,21 +109,23 @@ extension EmailAddress {
 extension EmailAddress {
 
     static var mock: EmailAddress {
-        EmailAddress(
+        let email: EmailAddress = EmailAddress(
             id: "1",
             emailAddress: "user@email.com",
             verification: .mockEmailCodeVerifiedVerification,
             linkedTo: nil
         )
+        return email
     }
 
     static var mock2: EmailAddress {
-        EmailAddress(
+        let email: EmailAddress = EmailAddress(
             id: "12",
             emailAddress: "user2@email.com",
             verification: .mockEmailCodeVerifiedVerification,
             linkedTo: nil
         )
+        return email
     }
 
 }

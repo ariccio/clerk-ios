@@ -200,8 +200,8 @@ extension Session {
     /// - If the template is null, the key will be 'sess_abc12345'
     /// - If the template is 'supabase', the key will be 'sess_abc12345-supabase'
     func tokenCacheKey(template: String?) -> String {
-        var tokenCacheKey = id
-        if let template = template {
+        var tokenCacheKey: String = id
+        if let template: String = template {
             tokenCacheKey += "-\(template)"
         }
         return tokenCacheKey

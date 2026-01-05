@@ -63,7 +63,7 @@ final public class Clerk {
     /// The currently active Session, which is guaranteed to be one of the sessions in Client.sessions. If there is no active session, this field will be nil.
     public var session: Session? {
         guard let client else { return nil }
-        return client.activeSessions.first(where: { $0.id == client.lastActiveSessionId })
+        return client.activeSessions.first(where: { (session: Session) -> Bool in session.id == client.lastActiveSessionId })
     }
 
     /// A shortcut to Session.user which holds the currently active User object. If the session is nil, the user field will match.
@@ -239,12 +239,12 @@ extension Clerk {
         guard shouldLogPendingSessionStatus(previousClient: previousClient, currentClient: currentClient) else { return }
 
         let tasksDescription: String
-        if let sessionId = currentClient.lastActiveSessionId,
-           let session = currentClient.sessions.first(where: { $0.id == sessionId }),
-           let tasks = session.tasks,
+        if let sessionId: String = currentClient.lastActiveSessionId,
+           let session: Session = currentClient.sessions.first(where: { $0.id == sessionId }),
+           let tasks: [Session.Task] = session.tasks,
            !tasks.isEmpty
         {
-            let taskKeys = tasks.map(\.key).joined(separator: ", ")
+            let taskKeys: String = tasks.map(\.key).joined(separator: ", ")
             tasksDescription = " Remaining session tasks: [\(taskKeys)]."
         } else {
             tasksDescription = ""
@@ -255,17 +255,17 @@ extension Clerk {
     }
 
     func shouldLogPendingSessionStatus(previousClient: Client?, currentClient: Client) -> Bool {
-        guard let sessionId = currentClient.lastActiveSessionId,
-              let session = currentClient.sessions.first(where: { $0.id == sessionId })
+        guard let sessionId: String = currentClient.lastActiveSessionId,
+              let session: Session = currentClient.sessions.first(where: { $0.id == sessionId })
         else {
             return false
         }
 
         guard session.status == .pending else { return false }
 
-        guard let previousClient,
-              let previousId = previousClient.lastActiveSessionId,
-              let previousSession = previousClient.sessions.first(where: { $0.id == previousId })
+        guard let previousClient: Client = previousClient,
+              let previousId: String = previousClient.lastActiveSessionId,
+              let previousSession: Session = previousClient.sessions.first(where: { $0.id == previousId })
         else {
             return true
         }
@@ -284,10 +284,10 @@ extension Clerk {
         willEnterForegroundTask?.cancel()
         didEnterBackgroundTask?.cancel()
 
-        willEnterForegroundTask = Task {
-            for await _ in NotificationCenter.default.notifications(
+        willEnterForegroundTask = Task { () -> Void in
+            for await _: Void in NotificationCenter.default.notifications(
                 named: UIApplication.willEnterForegroundNotification
-            ).map({ _ in () }) {
+            ).map({ (_: Notification) -> Void in () }) {
                 self.startSessionTokenPolling()
 
                 // Start both functions concurrently without waiting for them
@@ -301,10 +301,10 @@ extension Clerk {
             }
         }
 
-        didEnterBackgroundTask = Task {
-            for await _ in NotificationCenter.default.notifications(
+        didEnterBackgroundTask = Task { () -> Void in
+            for await _: Void in NotificationCenter.default.notifications(
                 named: UIApplication.didEnterBackgroundNotification
-            ).map({ _ in () }) {
+            ).map({ (_: Notification) -> Void in () }) {
                 stopSessionTokenPolling()
                 
                 Task {
@@ -321,9 +321,9 @@ extension Clerk {
             return
         }
 
-        sessionPollingTask = Task(priority: .background) {
+        sessionPollingTask = Task(priority: .background) { () -> Void in
             repeat {
-                if let session = session {
+                if let session: Session = session {
                     _ = try? await session.getToken()
                 }
                 try await Task.sleep(for: .seconds(5), tolerance: .seconds(0.1))
@@ -378,10 +378,10 @@ extension Clerk {
 
     @MainActor
     private func configureAPIClient() {
-        let baseUrl = proxyConfiguration?.baseURL ?? URL(string: frontendApiUrl)
+        let baseUrl: URL? = proxyConfiguration?.baseURL ?? URL(string: frontendApiUrl)
 
         Container.shared.apiClient.register { [baseUrl] in
-            APIClient(baseURL: baseUrl) { configuration in
+            APIClient(baseURL: baseUrl) { (configuration: inout APIClient.Configuration) -> Void in
                 configuration.delegate = ClerkAPIClientDelegate()
                 configuration.decoder = .clerkDecoder
                 configuration.encoder = .clerkEncoder
@@ -420,19 +420,19 @@ extension Clerk {
 
     @_spi(Internal)
     public static var mock: Clerk {
-        let clerk = Clerk()
+        let clerk: Clerk = Clerk()
         clerk.client = .mock
         clerk.environment = .mock
-        clerk.sessionsByUserId = [User.mock.id: [.mock, .mock2]]
+        clerk.sessionsByUserId = [User.mock.id: [.mock, .mock2]] as [String: [Session]]
         return clerk
     }
 
     @_spi(Internal)
     public static var mockSignedOut: Clerk {
-        let clerk = Clerk()
+        let clerk: Clerk = Clerk()
         clerk.client = .mockSignedOut
         clerk.environment = .mock
-        clerk.sessionsByUserId = [:]
+        clerk.sessionsByUserId = [:] as [String: [Session]]
         return clerk
     }
 

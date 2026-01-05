@@ -59,9 +59,9 @@ struct SocialButtonLayout: Layout {
                 xOffset = containerWidth - totalRowWidth
             }
 
-            for (column, subview) in rowSubviews.enumerated() {
-                let x = bounds.minX + xOffset + CGFloat(column) * (buttonWidth + spacing)
-                let y = bounds.minY + CGFloat(row) * (rowHeight + spacing)
+            for (column, subview): (Int, LayoutSubview) in rowSubviews.enumerated() {
+                let x: CGFloat = bounds.minX + xOffset + CGFloat(column) * (buttonWidth + spacing)
+                let y: CGFloat = bounds.minY + CGFloat(row) * (rowHeight + spacing)
                 subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: buttonWidth, height: rowHeight))
             }
         }

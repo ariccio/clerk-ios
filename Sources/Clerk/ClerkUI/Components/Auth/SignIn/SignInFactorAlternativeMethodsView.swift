@@ -91,7 +91,7 @@ struct SignInFactorAlternativeMethodsView: View {
 
                 VStack(spacing: 16) {
                     SocialButtonLayout {
-                        ForEach(socialProviders) { provider in
+                        ForEach(socialProviders) { (provider: OAuthProvider) in
                             SocialButton(provider: provider) {
                                 await signInWithProvider(provider)
                             }
@@ -103,8 +103,8 @@ struct SignInFactorAlternativeMethodsView: View {
                         TextDivider(string: "or")
                     }
 
-                    ForEach(alternativeFactors, id: \.self) { factor in
-                        if let actionText = actionText(factor: factor) {
+                    ForEach(alternativeFactors, id: \.self) { (factor: Factor) in
+                        if let actionText: LocalizedStringKey = actionText(factor: factor) {
                             Button {
                                 if isSecondFactor {
                                     authState.path.append(
@@ -117,7 +117,7 @@ struct SignInFactorAlternativeMethodsView: View {
                                 }
                             } label: {
                                 HStack(spacing: 6) {
-                                    if let iconName = iconName(factor: factor) {
+                                    if let iconName: String = iconName(factor: factor) {
                                         Image(iconName, bundle: .module)
                                             .resizable()
                                             .frame(width: 16, height: 16)
@@ -152,7 +152,7 @@ extension SignInFactorAlternativeMethodsView {
 
     func signInWithProvider(_ provider: OAuthProvider) async {
         do {
-            guard let signIn else {
+            guard let signIn: SignIn = clerk.client?.signIn else {
                 authState.path = []
                 return
             }
@@ -170,14 +170,14 @@ extension SignInFactorAlternativeMethodsView {
 
           switch result {
           case .signIn(let signIn):
-            if let error = signIn.firstFactorVerification?.error {
+            if let error: Error = signIn.firstFactorVerification?.error {
               self.error = error
             } else {
               authState.setToStepForStatus(signIn: signIn)
             }
           case .signUp(let signUp):
-            if let verification = signUp.verifications.first(where: { $0.key == "external_account" })?.value,
-               let error = verification.error {
+            if let verification: Verification = signUp.verifications.first(where: { $0.key == "external_account" })?.value,
+               let error: Error = verification.error {
               self.error = error
             } else {
               authState.setToStepForStatus(signUp: signUp)

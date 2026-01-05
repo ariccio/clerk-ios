@@ -19,36 +19,40 @@ enum RemoveResource: Hashable {
     case secondFactorPhoneNumber(PhoneNumber)
 
     var title: LocalizedStringKey {
+        let result: LocalizedStringKey
         switch self {
         case .email:
-            return "Remove email address"
+            result = "Remove email address"
         case .phoneNumber:
-            return "Remove phone number"
+            result = "Remove phone number"
         case .externalAccount:
-            return "Remove connected account"
+            result = "Remove connected account"
         case .passkey:
-            return "Remove passkey"
+            result = "Remove passkey"
         case .totp, .secondFactorPhoneNumber:
-            return "Remove two-step verification"
+            result = "Remove two-step verification"
         }
+        return result
     }
 
     @MainActor
     var messageLine1: LocalizedStringKey {
+        let message: LocalizedStringKey
         switch self {
         case .email(let emailAddress):
-            return "\(emailAddress.emailAddress) will be removed from this account. You will no longer be able to sign in using this email address."
+            message = "\(emailAddress.emailAddress) will be removed from this account. You will no longer be able to sign in using this email address."
         case .phoneNumber(let phoneNumber):
-            return "\(phoneNumber.phoneNumber.formattedAsPhoneNumberIfPossible) will be removed from this account. You will no longer be able to sign in using this phone number."
+            message = "\(phoneNumber.phoneNumber.formattedAsPhoneNumberIfPossible) will be removed from this account. You will no longer be able to sign in using this phone number."
         case .externalAccount(let externalAccount):
-            return "\(externalAccount.oauthProvider.name) will be removed from this account. You will no longer be able to sign in using this connected account."
+            message = "\(externalAccount.oauthProvider.name) will be removed from this account. You will no longer be able to sign in using this connected account."
         case .passkey(let passkey):
-            return "\(passkey.name) will be removed from this account. You will no longer be able to sign in using this passkey."
+            message = "\(passkey.name) will be removed from this account. You will no longer be able to sign in using this passkey."
         case .totp:
-            return "Verification codes from this authenticator will no longer be required when signing in."
+            message = "Verification codes from this authenticator will no longer be required when signing in."
         case .secondFactorPhoneNumber(let phoneNumber):
-            return "\(phoneNumber.phoneNumber.formattedAsPhoneNumberIfPossible) will no longer be receiving verification codes when signing in."
+            message = "\(phoneNumber.phoneNumber.formattedAsPhoneNumberIfPossible) will no longer be receiving verification codes when signing in."
         }
+        return message
     }
 
     func deleteAction() async throws {

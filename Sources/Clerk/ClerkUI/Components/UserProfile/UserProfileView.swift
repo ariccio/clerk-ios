@@ -80,8 +80,8 @@ public struct UserProfileView: View {
 
     @ViewBuilder
     private func userProfileHeader(_ user: User) -> some View {
-        let fullName = user.fullName
-        let hasFullName = fullName != nil
+        let fullName: String? = user.fullName
+        let hasFullName: Bool = fullName != nil
 
         VStack(spacing: 12) {
             KFImage(URL(string: user.imageUrl))
@@ -107,7 +107,7 @@ public struct UserProfileView: View {
                         .foregroundStyle(theme.colors.foreground)
                 }
 
-                if let username = user.username, !username.isEmptyTrimmed {
+                if let username: String = user.username, !username.isEmptyTrimmed {
                     Text(username)
                         .font(
                             hasFullName
@@ -245,7 +245,7 @@ public struct UserProfileView: View {
                     .interactiveDismissDisabled()
             }
             .task {
-                for await event in clerk.authEventEmitter.events {
+                for await event: AuthEventEmitter.Event in clerk.authEventEmitter.events {
                     switch event {
                     case .signInCompleted, .signUpCompleted:
                         sharedState.authViewIsPresented = false
@@ -284,17 +284,17 @@ extension UserProfileView {
             if clerk.session == nil {
                 dismiss()
             }
-        } catch {
+        } catch let error as Error {
             self.error = error
             ClerkLogger.error("Failed to sign out", error: error)
         }
     }
 
     func getSessionsOnAllDevices() async {
-        guard let user else { return }
+        guard let user: User = user else { return }
         do {
             try await user.getSessions()
-        } catch {
+        } catch let error as Error {
             if error.isCancellationError {
                 ClerkLogger.error("Get sessions on all devices cancelled.", error: error)
             } else {

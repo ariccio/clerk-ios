@@ -331,7 +331,7 @@ extension SignUp {
     // MARK: - Internal Helpers
 
     private var needsTransferToSignIn: Bool {
-        verifications.contains(where: { $0.key == "external_account" && $0.value?.status == .transferable })
+        verifications.contains(where: { (item: (key: String, value: Verification?)) -> Bool in item.key == "external_account" && item.value?.status == .transferable })
     }
 
     /// Determines whether or not to return a sign in or sign up object as part of the transfer flow.

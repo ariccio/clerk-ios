@@ -26,7 +26,7 @@ struct UserProfileSecurityView: View {
     }
 
     var body: some View {
-        @Bindable var sharedState = sharedState
+        @Bindable var sharedState: UserProfileView.SharedState = sharedState
 
         VStack(spacing: 0) {
             if let user {

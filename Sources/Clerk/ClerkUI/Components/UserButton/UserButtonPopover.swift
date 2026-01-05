@@ -85,7 +85,7 @@ struct UserButtonPopover: View {
                     AsyncButton {
                         guard let sessionId = clerk.session?.id else { return }
                         await signOut(sessionId: sessionId)
-                    } label: { isRunning in
+                    } label: { (isRunning: Bool) in
                         UserProfileRowView(icon: "icon-sign-out", text: "Sign out")
                             .overlayProgressView(isActive: isRunning)
                     }

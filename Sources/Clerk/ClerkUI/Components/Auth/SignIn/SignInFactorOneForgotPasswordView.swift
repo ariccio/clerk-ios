@@ -21,7 +21,7 @@ struct SignInFactorOneForgotPasswordView: View {
     }
 
     var alternativeFactors: [Factor] {
-        let factors = signIn?.alternativeFirstFactors(currentFactor: nil) ?? []
+        let factors: [Factor] = signIn?.alternativeFirstFactors(currentFactor: nil) ?? []
         return factors.filter({ $0.strategy != "password" })
     }
 
@@ -74,7 +74,7 @@ struct SignInFactorOneForgotPasswordView: View {
                 VStack(spacing: 16) {
                     AsyncButton {
                         await resetPassword()
-                    } label: { isRunning in
+                    } label: { (isRunning: Bool) in
                         Text("Reset your password", bundle: .module)
                             .frame(maxWidth: .infinity)
                             .overlayProgressView(isActive: isRunning) {
@@ -87,7 +87,7 @@ struct SignInFactorOneForgotPasswordView: View {
                     TextDivider(string: "Or, sign in with another method")
 
                     SocialButtonLayout {
-                        ForEach(socialProviders) { provider in
+                        ForEach(socialProviders) { (provider: OAuthProvider) in
                             SocialButton(provider: provider) {
                                 await signInWithProvider(provider)
                             }
@@ -95,15 +95,15 @@ struct SignInFactorOneForgotPasswordView: View {
                         }
                     }
 
-                    ForEach(alternativeFactors, id: \.self) { factor in
-                        if let actionText = actionText(factor: factor) {
+                    ForEach(alternativeFactors, id: \.self) { (factor: Factor) in
+                        if let actionText: LocalizedStringKey = actionText(factor: factor) {
                             Button {
                                 authState.path.append(
                                     AuthView.Destination.signInFactorOne(factor: factor)
                                 )
                             } label: {
                                 HStack(spacing: 6) {
-                                    if let iconName = iconName(factor: factor) {
+                                    if let iconName: String = iconName(factor: factor) {
                                         Image(iconName, bundle: .module)
                                             .resizable()
                                             .frame(width: 16, height: 16)
@@ -137,7 +137,7 @@ struct SignInFactorOneForgotPasswordView: View {
 extension SignInFactorOneForgotPasswordView {
 
     func resetPassword() async {
-        guard let signIn, let resetFactor = signIn.resetPasswordFactor else {
+        guard let signIn: SignIn = clerk.client?.signIn, let resetFactor: Factor = signIn.resetPasswordFactor else {
             authState.path = []
             return
         }
@@ -149,7 +149,7 @@ extension SignInFactorOneForgotPasswordView {
 
     func signInWithProvider(_ provider: OAuthProvider) async {
         do {
-            guard let signIn else {
+            guard let signIn: SignIn = clerk.client?.signIn else {
                 authState.path = []
                 return
             }
@@ -167,14 +167,14 @@ extension SignInFactorOneForgotPasswordView {
 
           switch result {
           case .signIn(let signIn):
-            if let error = signIn.firstFactorVerification?.error {
+            if let error: Error = signIn.firstFactorVerification?.error {
               self.error = error
             } else {
               authState.setToStepForStatus(signIn: signIn)
             }
           case .signUp(let signUp):
-            if let verification = signUp.verifications.first(where: { $0.key == "external_account" })?.value,
-               let error = verification.error {
+            if let verification: Verification = signUp.verifications.first(where: { $0.key == "external_account" })?.value,
+               let error: Error = verification.error {
               self.error = error
             } else {
               authState.setToStepForStatus(signUp: signUp)

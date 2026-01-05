@@ -15,11 +15,11 @@ struct SignInFactorCodeView: View {
     @Environment(\.clerkTheme) private var theme
     @Environment(\.authState) private var authState
 
-    @State private var code = ""
+    @State private var code: String = ""
     @State private var error: Error?
     @State private var remainingSeconds: Int = 30
     @State private var timer: Timer?
-    @State private var verificationState = VerificationState.default
+    @State private var verificationState: VerificationState = .default
     @State private var otpFieldState: OTPField.FieldState = .default
     @FocusState private var otpFieldIsFocused: Bool
 
@@ -155,7 +155,7 @@ struct SignInFactorCodeView: View {
                         code: $code,
                         fieldState: $otpFieldState,
                         isFocused: $otpFieldIsFocused
-                    ) { code in
+                    ) { (code: String) in
                         await attempt()
                     }
                     .onAppear {
@@ -190,7 +190,7 @@ struct SignInFactorCodeView: View {
                     if showResend {
                         AsyncButton {
                             await prepare()
-                        } label: { isRunning in
+                        } label: { (isRunning: Bool) in
                             HStack(spacing: 2) {
                                 Text("Didn't receive a code?", bundle: .module)
                                 Text(resendString, bundle: .module)
@@ -269,7 +269,7 @@ extension SignInFactorCodeView {
 
     func startTimer() {
         updateRemainingSeconds()
-        self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
+        self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { (_: Timer) in
             Task { @MainActor in
                 updateRemainingSeconds()
             }
@@ -278,11 +278,11 @@ extension SignInFactorCodeView {
     }
 
     func updateRemainingSeconds() {
-        guard let signIn, let lastCodeSentAt = authState.lastCodeSentAt[lastCodeSentAtKey(signIn)] else {
+        guard let signIn: SignIn, let lastCodeSentAt: Date = authState.lastCodeSentAt[lastCodeSentAtKey(signIn)] else {
             return
         }
 
-        let elapsed = Int(Date.now.timeIntervalSince(lastCodeSentAt))
+        let elapsed: Int = Int(Date.now.timeIntervalSince(lastCodeSentAt))
         remainingSeconds = max(0, 30 - elapsed)
     }
 
@@ -290,7 +290,7 @@ extension SignInFactorCodeView {
         code = ""
         verificationState = .default
 
-        guard let signIn else {
+        guard let signIn: SignIn else {
             authState.path = []
             return
         }
@@ -341,7 +341,7 @@ extension SignInFactorCodeView {
     }
 
     func attempt() async {
-        guard var signIn else {
+        guard var signIn: SignIn else {
             authState.path = []
             return
         }
@@ -380,7 +380,7 @@ extension SignInFactorCodeView {
             otpFieldState = .error
             verificationState = .error(error)
 
-            if let clerkError = error as? ClerkAPIError, clerkError.meta?["param_name"] == nil {
+            if let clerkError: ClerkAPIError = error as? ClerkAPIError, clerkError.meta?["param_name"] == nil {
                 self.error = error
                 ClerkLogger.error("Failed to attempt factor for sign in", error: error)
                 otpFieldIsFocused = false

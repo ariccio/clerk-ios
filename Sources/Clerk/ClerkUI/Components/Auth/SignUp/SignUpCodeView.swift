@@ -95,7 +95,7 @@ struct SignUpCodeView: View {
                 }
 
                 VStack(spacing: 24) {
-                    OTPField(code: $code, fieldState: $otpFieldState, isFocused: $otpFieldIsFocused) { code in
+                    OTPField(code: $code, fieldState: $otpFieldState, isFocused: $otpFieldIsFocused) { (code: String) in
                         await attempt()
                     }
                     .onAppear {
@@ -197,7 +197,7 @@ extension SignUpCodeView {
 
     func startTimer() {
         updateRemainingSeconds()
-        self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
+        self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { (_: Timer) in
             Task { @MainActor in
                 updateRemainingSeconds()
             }
@@ -206,11 +206,11 @@ extension SignUpCodeView {
     }
 
     func updateRemainingSeconds() {
-        guard let signUp, let lastCodeSentAt = authState.lastCodeSentAt[lastCodeSentAtKey(signUp)] else {
+        guard let signUp, let lastCodeSentAt: Date = authState.lastCodeSentAt[lastCodeSentAtKey(signUp)] else {
             return
         }
 
-        let elapsed = Int(Date.now.timeIntervalSince(lastCodeSentAt))
+        let elapsed: Int = Int(Date.now.timeIntervalSince(lastCodeSentAt))
         remainingSeconds = max(0, 30 - elapsed)
     }
 
@@ -219,7 +219,7 @@ extension SignUpCodeView {
         otpFieldState = .default
         verificationState = .default
 
-        guard var signUp else {
+        guard var signUp: SignUp else {
             authState.path = []
             return
         }
@@ -242,7 +242,7 @@ extension SignUpCodeView {
     }
 
     func attempt() async {
-        guard var signUp else {
+        guard var signUp: SignUp else {
             authState.path = []
             return
         }

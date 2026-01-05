@@ -56,14 +56,14 @@ public struct User: Codable, Equatable, Sendable, Hashable, Identifiable {
 
     /// A getter boolean to check if the user has verified an email address.
     public var hasVerifiedEmailAddress: Bool {
-        emailAddresses.contains { emailAddress in
+        emailAddresses.contains { (emailAddress: EmailAddress) -> Bool in
             emailAddress.verification?.status == .verified
         }
     }
 
     /// A getter boolean to check if the user has verified a phone number.
     public var hasVerifiedPhoneNumber: Bool {
-        phoneNumbers.contains { phoneNumber in
+        phoneNumbers.contains { (phoneNumber: PhoneNumber) -> Bool in
             phoneNumber.verification?.status == .verified
         }
     }
@@ -97,7 +97,7 @@ public struct User: Codable, Equatable, Sendable, Hashable, Identifiable {
 
     /// Information about the user's primary email address.
     public var primaryEmailAddress: EmailAddress? {
-        emailAddresses.first(where: { $0.id == primaryEmailAddressId })
+        emailAddresses.first(where: { (item: EmailAddress) -> Bool in item.id == primaryEmailAddressId })
     }
 
     /// The unique identifier for the EmailAddress that the user has set as primary.
@@ -105,7 +105,7 @@ public struct User: Codable, Equatable, Sendable, Hashable, Identifiable {
 
     /// Information about the user's primary phone number.
     public var primaryPhoneNumber: PhoneNumber? {
-        phoneNumbers.first(where: { $0.id == primaryPhoneNumberId })
+        phoneNumbers.first(where: { (item: PhoneNumber) -> Bool in item.id == primaryPhoneNumberId })
     }
 
     /// The unique identifier for the PhoneNumber that the user has set as primary.
@@ -131,7 +131,7 @@ public struct User: Codable, Equatable, Sendable, Hashable, Identifiable {
 
     /// A getter for the user's list of unverified external accounts.
     public var unverifiedExternalAccounts: [ExternalAccount] {
-        externalAccounts.filter { externalAccount in
+        externalAccounts.filter { (externalAccount: ExternalAccount) -> Bool in
             externalAccount.verification?.status == .unverified
         }
     }
@@ -141,7 +141,7 @@ public struct User: Codable, Equatable, Sendable, Hashable, Identifiable {
 
     /// A getter for the user's list of verified external accounts.
     public var verifiedExternalAccounts: [ExternalAccount] {
-        externalAccounts.filter { externalAccount in
+        externalAccounts.filter { (externalAccount: ExternalAccount) -> Bool in
             externalAccount.verification?.status == .verified
         }
     }

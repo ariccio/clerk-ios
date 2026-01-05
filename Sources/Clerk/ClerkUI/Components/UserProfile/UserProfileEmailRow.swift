@@ -97,8 +97,8 @@ struct UserProfileEmailRow: View {
         .sheet(item: $addEmailAddressDestination) {
             UserProfileAddEmailView(desintation: $0)
         }
-        .onChange(of: removeResource) {
-            if $1 != nil { isConfirmingRemoval = true }
+        .onChange(of: removeResource) { oldValue, newValue in
+            if newValue != nil { isConfirmingRemoval = true }
         }
         .confirmationDialog(
             removeResource?.messageLine1 ?? "",

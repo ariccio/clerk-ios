@@ -124,8 +124,8 @@ struct UserProfileMfaAddTotpView: View {
                         .foregroundStyle(theme.colors.foreground)
                 }
             }
-            .navigationDestination(for: Destination.self) {
-                viewForDestination($0)
+            .navigationDestination(for: Destination.self) { destination in
+                viewForDestination(destination)
             }
         }
         .presentationBackground(theme.colors.background)

@@ -112,8 +112,8 @@ public struct AuthView: View {
                         }
                     }
                 }
-                .navigationDestination(for: Destination.self) {
-                    $0.view
+                .navigationDestination(for: Destination.self) { (destination: Destination) in
+                    destination.view
                         .toolbar {
                             if isDismissable {
                                 ToolbarItem(placement: .topBarTrailing) {
@@ -134,7 +134,7 @@ public struct AuthView: View {
         }
         .task {
             if isDismissable {
-                for await event in clerk.authEventEmitter.events {
+                for await event: AuthEventEmitter.Event in clerk.authEventEmitter.events {
                     switch event {
                     case .signInCompleted, .signUpCompleted:
                         dismiss()

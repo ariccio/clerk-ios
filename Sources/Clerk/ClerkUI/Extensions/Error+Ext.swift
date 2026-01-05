@@ -15,7 +15,7 @@ extension Error {
     var isUserCancelledError: Bool {
         if case ASWebAuthenticationSessionError.canceledLogin = self { return true }
 
-        if let authError = self as? ASAuthorizationError, authError.errorUserInfo["NSLocalizedFailureReason"] == nil {
+        if let authError: ASAuthorizationError = self as? ASAuthorizationError, authError.errorUserInfo["NSLocalizedFailureReason"] == nil {
             return true
         }
 
@@ -27,7 +27,7 @@ extension Error {
             return true
         }
 
-        if let nsError = self as NSError?, nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled {
+        if let nsError: NSError = self as NSError?, nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled {
             return true
         }
 

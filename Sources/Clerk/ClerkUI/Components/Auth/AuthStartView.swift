@@ -120,7 +120,7 @@ struct AuthStartView: View {
     }
 
     var body: some View {
-        @Bindable var authState = authState
+        @Bindable var authState: AuthState = authState
 
         ScrollView {
             VStack(spacing: 0) {
@@ -202,9 +202,9 @@ struct AuthStartView: View {
 
                     SocialButtonLayout {
                         ForEach(clerk.environment.authenticatableSocialProviders) { provider in
-                            SocialButton(provider: provider) { result in
+                            SocialButton(provider: provider) { (result: TransferFlowResult) in
                               handleTransferFlowResult(result)
-                            } onError: { error in
+                            } onError: { (error: Error) in
                               self.generalError = error
                             }
                             .simultaneousGesture(TapGesture())
@@ -259,7 +259,7 @@ extension AuthStartView {
                 signIn = try await signIn.prepareFirstFactor(strategy: .enterpriseSSO())
 
                 if signIn.firstFactorVerification?.externalVerificationRedirectUrl != nil {
-                    let result = try await signIn.authenticateWithRedirect()
+                    let result: TransferFlowResult = try await signIn.authenticateWithRedirect()
                     handleTransferFlowResult(result)
                     return
                 }

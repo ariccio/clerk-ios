@@ -12,7 +12,7 @@ import Foundation
 extension User {
 
     var fullName: String? {
-        let fullName = [firstName, lastName]
+        let fullName: String = [firstName, lastName]
             .compactMap(\.self)
             .joined(separator: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -21,7 +21,7 @@ extension User {
     }
 
     var intials: String? {
-        let initials = [firstName ?? "", lastName ?? ""]
+        let initials: String = [firstName ?? "", lastName ?? ""]
             .compactMap(\.self)
             .joined(separator: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -30,15 +30,15 @@ extension User {
     }
 
     var identifier: String? {
-        if let username, !username.isEmptyTrimmed {
+        if let username: String = username, !username.isEmptyTrimmed {
             return username
         }
 
-        if let primaryEmailAddress, !primaryEmailAddress.emailAddress.isEmptyTrimmed {
+        if let primaryEmailAddress: EmailAddress = primaryEmailAddress, !primaryEmailAddress.emailAddress.isEmptyTrimmed {
             return primaryEmailAddress.emailAddress
         }
 
-        if let primaryPhoneNumber, !primaryPhoneNumber.phoneNumber.isEmptyTrimmed {
+        if let primaryPhoneNumber: PhoneNumber = primaryPhoneNumber, !primaryPhoneNumber.phoneNumber.isEmptyTrimmed {
             return primaryPhoneNumber.phoneNumber.formattedAsPhoneNumberIfPossible
         }
 
@@ -47,22 +47,28 @@ extension User {
 
     @MainActor
     var usernameForPasswordKeeper: String {
-        guard let userSettings = Clerk.shared.environment.userSettings else { return "" }
+        guard let userSettings: UserSettings = Clerk.shared.environment.userSettings else { return "" }
 
-        if userSettings.attributes.contains(where: { $0 == "username" && $1.enabled && $1.usedForFirstFactor }),
-            let username
+        if userSettings.attributes.contains(where: { (key: String, value: UserSettings.Attribute) -> Bool in
+            key == "username" && value.enabled && value.usedForFirstFactor
+        }),
+            let username: String = username
         {
             return username
         }
 
-        if userSettings.attributes.contains(where: { $0 == "email_address" && $1.enabled && $1.usedForFirstFactor }),
-            let email = primaryEmailAddress?.emailAddress
+        if userSettings.attributes.contains(where: { (key: String, value: UserSettings.Attribute) -> Bool in
+            key == "email_address" && value.enabled && value.usedForFirstFactor
+        }),
+            let email: String = primaryEmailAddress?.emailAddress
         {
             return email
         }
 
-        if userSettings.attributes.contains(where: { $0 == "phone_number" && $1.enabled && $1.usedForFirstFactor }),
-            let phone = primaryPhoneNumber?.phoneNumber
+        if userSettings.attributes.contains(where: { (key: String, value: UserSettings.Attribute) -> Bool in
+            key == "phone_number" && value.enabled && value.usedForFirstFactor
+        }),
+            let phone: String = primaryPhoneNumber?.phoneNumber
         {
             return phone
         }
@@ -72,17 +78,25 @@ extension User {
 
     @MainActor
     var unconnectedProviders: [OAuthProvider] {
-        let socialProviders = Clerk.shared.environment.allSocialProviders
-        let verifiedExternalProviders = verifiedExternalAccounts.compactMap { $0.oauthProvider }
-        return socialProviders.filter { !verifiedExternalProviders.contains($0) }
+        let socialProviders: [OAuthProvider] = Clerk.shared.environment.allSocialProviders
+        let verifiedExternalProviders: [OAuthProvider] = verifiedExternalAccounts.compactMap { (account: ExternalAccount) -> OAuthProvider in
+            account.oauthProvider
+        }
+        return socialProviders.filter { (provider: OAuthProvider) -> Bool in
+            !verifiedExternalProviders.contains(provider)
+        }
     }
 
     var phoneNumbersAvailableForMfa: [PhoneNumber] {
-        phoneNumbers.filter { !$0.reservedForSecondFactor }
+        phoneNumbers.filter { (phoneNumber: PhoneNumber) -> Bool in
+            !phoneNumber.reservedForSecondFactor
+        }
     }
 
     var phoneNumbersReservedForMfa: [PhoneNumber] {
-        phoneNumbers.filter { $0.verification?.status == .verified && $0.reservedForSecondFactor }
+        phoneNumbers.filter { (phoneNumber: PhoneNumber) -> Bool in
+            phoneNumber.verification?.status == .verified && phoneNumber.reservedForSecondFactor
+        }
     }
 
 }

@@ -57,13 +57,13 @@ final class AuthState {
         case .needsIdentifier:
             path = []
         case .needsFirstFactor:
-            guard let factor = signIn.startingFirstFactor else {
+            guard let factor: AuthFactor = signIn.startingFirstFactor else {
                 path.append(AuthView.Destination.signInGetHelp)
                 return
             }
             path.append(AuthView.Destination.signInFactorOne(factor: factor))
         case .needsSecondFactor:
-            guard let factor = signIn.startingSecondFactor else {
+            guard let factor: AuthFactor = signIn.startingSecondFactor else {
                 path.append(AuthView.Destination.signInGetHelp)
                 return
             }
@@ -72,7 +72,7 @@ final class AuthState {
         case .needsNewPassword:
             path.append(AuthView.Destination.signInSetNewPassword)
         case .needsClientTrust:
-            guard let factor = signIn.startingSecondFactor else {
+            guard let factor: AuthFactor = signIn.startingSecondFactor else {
                 path.append(AuthView.Destination.signInGetHelp)
                 return
             }
@@ -88,17 +88,17 @@ final class AuthState {
         case .abandoned:
             path = []
         case .missingRequirements:
-            if let firstFieldToVerify = signUp.firstFieldToVerify {
+            if let firstFieldToVerify: String = signUp.firstFieldToVerify {
                 switch firstFieldToVerify {
                 case "email_address":
-                    guard let emailAddress = signUp.emailAddress else {
+                    guard let emailAddress: String = signUp.emailAddress else {
                         path = []
                         return
                     }
 
                     path.append(AuthView.Destination.signUpCode(.email(emailAddress)))
                 case "phone_number":
-                    guard let phoneNumber = signUp.phoneNumber else {
+                    guard let phoneNumber: String = signUp.phoneNumber else {
                         path = []
                         return
                     }
@@ -107,7 +107,7 @@ final class AuthState {
                 default:
                     path = []
                 }
-            } else if let nextFieldToCollect = signUp.firstFieldToCollect {
+            } else if let nextFieldToCollect: String = signUp.firstFieldToCollect {
                 switch nextFieldToCollect {
                 case "password":
                     path.append(AuthView.Destination.signUpCollectField(.password))

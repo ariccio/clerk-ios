@@ -22,10 +22,10 @@ struct UserProfileMfaSection: View {
 
     var mfaPhoneNumbers: [PhoneNumber] {
         (user?.phoneNumbers ?? [])
-            .filter { phoneNumber in
+            .filter { (phoneNumber: PhoneNumber) -> Bool in
                 phoneNumber.reservedForSecondFactor
             }
-            .sorted { lhs, rhs in
+            .sorted { (lhs: PhoneNumber, rhs: PhoneNumber) -> Bool in
                 if lhs.defaultSecondFactor {
                     return true
                 } else if rhs.defaultSecondFactor {
@@ -37,7 +37,7 @@ struct UserProfileMfaSection: View {
     }
 
     var body: some View {
-        @Bindable var sharedState = sharedState
+        @Bindable var sharedState: UserProfileView.SharedState = sharedState
 
         Section {
             VStack(spacing: 0) {

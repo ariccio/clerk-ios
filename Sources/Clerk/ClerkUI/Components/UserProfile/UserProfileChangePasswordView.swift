@@ -49,8 +49,8 @@ struct UserProfileChangePasswordView: View {
                 updatePasswordView
             } else {
                 currentPasswordView
-                    .navigationDestination(for: Destination.self) {
-                        switch $0 {
+                    .navigationDestination(for: Destination.self) { destination in
+                        switch destination {
                         case .updatePassword:
                             updatePasswordView
                         }
@@ -144,8 +144,8 @@ struct UserProfileChangePasswordView: View {
         .preGlassSolidNavBar()
         .clerkErrorPresenting(
             $error,
-            action: { error in
-                if let clerkApiError = error as? ClerkAPIError, clerkApiError.meta?["param_name"]?.stringValue == "current_password" {
+            action: { (error: Error) in
+                if let clerkApiError: ClerkAPIError = error as? ClerkAPIError, clerkApiError.meta?["param_name"]?.stringValue == "current_password" {
                     return .init(text: "Go back") {
                         path = NavigationPath()
                     }

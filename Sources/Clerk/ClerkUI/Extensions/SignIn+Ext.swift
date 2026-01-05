@@ -13,7 +13,7 @@ extension SignIn {
 
     @MainActor
     var startingFirstFactor: Factor? {
-        let preferredSignInStrategy = Clerk.shared.environment.displayConfig?.preferredSignInStrategy
+        let preferredSignInStrategy: SignInStrategy? = Clerk.shared.environment.displayConfig?.preferredSignInStrategy
 
         if preferredSignInStrategy == .password {
             return factorWhenPasswordIsPreferred
@@ -25,25 +25,25 @@ extension SignIn {
     var factorWhenPasswordIsPreferred: Factor? {
 
         // email links are not supported on iOS
-        let availableFirstFactors = supportedFirstFactors?.filter { factor in
+        let availableFirstFactors: [Factor]? = supportedFirstFactors?.filter { (factor: Factor) -> Bool in
             factor.strategy != "email_link"
         }
 
-        if let passkeyFactor = availableFirstFactors?.first(where: { factor in
+        if let passkeyFactor: Factor = availableFirstFactors?.first(where: { (factor: Factor) -> Bool in
             factor.strategy == "passkey"
         }) {
             return passkeyFactor
         }
 
-        if let passwordFactor = availableFirstFactors?.first(where: { factor in
+        if let passwordFactor: Factor = availableFirstFactors?.first(where: { (factor: Factor) -> Bool in
             factor.strategy == "password"
         }) {
             return passwordFactor
         }
 
-        let sortedFactors = availableFirstFactors?.sorted(using: Factor.passwordPrefComparator)
+        let sortedFactors: [Factor]? = availableFirstFactors?.sorted(using: Factor.passwordPrefComparator)
 
-        return availableFirstFactors?.first { factor in
+        return availableFirstFactors?.first { (factor: Factor) -> Bool in
             factor.safeIdentifier == identifier
         } ?? sortedFactors?.first
     }
@@ -51,19 +51,19 @@ extension SignIn {
     var factorWhenOtpIsPreferred: Factor? {
 
         // email links are not supported on iOS
-        let availableFirstFactors = supportedFirstFactors?.filter { factor in
+        let availableFirstFactors: [Factor]? = supportedFirstFactors?.filter { (factor: Factor) -> Bool in
             factor.strategy != "email_link"
         }
 
-        if let passkeyFactor = availableFirstFactors?.first(where: { factor in
+        if let passkeyFactor: Factor = availableFirstFactors?.first(where: { (factor: Factor) -> Bool in
             factor.strategy == "passkey"
         }) {
             return passkeyFactor
         }
 
-        let sortedFactors = availableFirstFactors?.sorted(using: Factor.otpPrefComparator)
+        let sortedFactors: [Factor]? = availableFirstFactors?.sorted(using: Factor.otpPrefComparator)
 
-        return sortedFactors?.first { factor in
+        return sortedFactors?.first { (factor: Factor) -> Bool in
             factor.safeIdentifier == identifier
         } ?? sortedFactors?.first
 
@@ -71,7 +71,7 @@ extension SignIn {
 
     func alternativeFirstFactors(currentFactor: Factor?) -> [Factor] {
         // Remove the current factor, reset factors, oauth factors, enterprise SSO factors, saml factors, passkey factors
-        let firstFactors = supportedFirstFactors?.filter { factor in
+        let firstFactors: [Factor]? = supportedFirstFactors?.filter { (factor: Factor) -> Bool in
             factor != currentFactor && factor.isResetFactor == false && !(factor.strategy).hasPrefix("oauth_") && factor.strategy != "enterprise_sso" && factor.strategy != "saml"
         }
 
@@ -79,15 +79,21 @@ extension SignIn {
     }
 
     var startingSecondFactor: Factor? {
-        if let totp = supportedSecondFactors?.first(where: { $0.strategy == "totp" }) {
+        if let totp: Factor = supportedSecondFactors?.first(where: { (factor: Factor) -> Bool in
+            factor.strategy == "totp"
+        }) {
             return totp
         }
 
-        if let phoneCode = supportedSecondFactors?.first(where: { $0.strategy == "phone_code" }) {
+        if let phoneCode: Factor = supportedSecondFactors?.first(where: { (factor: Factor) -> Bool in
+            factor.strategy == "phone_code"
+        }) {
             return phoneCode
         }
 
-        if let emailCode = supportedSecondFactors?.first(where: { $0.strategy == "email_code" }) {
+        if let emailCode: Factor = supportedSecondFactors?.first(where: { (factor: Factor) -> Bool in
+            factor.strategy == "email_code"
+        }) {
             return emailCode
         }
 
@@ -95,14 +101,16 @@ extension SignIn {
     }
 
     func alternativeSecondFactors(currentFactor: Factor?) -> [Factor] {
-        (supportedSecondFactors?.filter { $0 != currentFactor } ?? [])
+        (supportedSecondFactors?.filter { (factor: Factor) -> Bool in
+            factor != currentFactor
+        } ?? [])
             .sorted(using: Factor.backupCodePrefComparator)
     }
 
     var resetPasswordFactor: Factor? {
-        if let resetPasswordEmailFactor = identifyingFirstFactor(strategy: .resetPasswordEmailCode()) {
+        if let resetPasswordEmailFactor: Factor = identifyingFirstFactor(strategy: .resetPasswordEmailCode()) {
             return resetPasswordEmailFactor
-        } else if let resetPasswordPhoneFactor = identifyingFirstFactor(strategy: .resetPasswordPhoneCode()) {
+        } else if let resetPasswordPhoneFactor: Factor = identifyingFirstFactor(strategy: .resetPasswordPhoneCode()) {
             return resetPasswordPhoneFactor
         } else {
             return supportedFirstFactors?.first(where: \.isResetFactor)

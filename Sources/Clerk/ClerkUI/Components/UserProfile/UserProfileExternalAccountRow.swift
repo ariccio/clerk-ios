@@ -105,8 +105,8 @@ struct UserProfileExternalAccountRow: View {
                 .foregroundStyle(theme.colors.border)
         }
         .clerkErrorPresenting($error)
-        .onChange(of: removeResource) {
-            if $1 != nil { isConfirmingRemoval = true }
+        .onChange(of: removeResource) { oldValue, newValue in
+            if newValue != nil { isConfirmingRemoval = true }
         }
         .confirmationDialog(
             removeResource?.messageLine1 ?? "",

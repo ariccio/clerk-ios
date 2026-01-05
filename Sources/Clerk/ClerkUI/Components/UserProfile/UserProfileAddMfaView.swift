@@ -120,7 +120,7 @@ struct UserProfileAddMfaView: View {
                 }
                 .onGeometryChange(for: CGFloat.self) { proxy in
                     proxy.size.height
-                } action: { newValue in
+                } action: { (newValue: CGFloat) in
                     contentHeight = newValue + UITabBarController().tabBar.frame.size.height + extraContentHeight
                 }
             }
@@ -135,7 +135,7 @@ extension UserProfileAddMfaView {
         guard let user else { return }
 
         do {
-            let totp = try await user.createTOTP()
+            let totp: TOTPResource = try await user.createTOTP()
             sharedState.chooseMfaTypeIsPresented = false
             sharedState.presentedAddMfaType = .authApp(totp)
         } catch {

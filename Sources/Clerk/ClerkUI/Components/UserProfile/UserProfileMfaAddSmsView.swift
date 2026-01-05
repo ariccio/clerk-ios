@@ -120,8 +120,8 @@ struct UserProfileMfaAddSmsView: View {
                     }
                 }
             }
-            .navigationDestination(for: Destination.self) {
-                $0.view
+            .navigationDestination(for: Destination.self) { destination in
+                destination.view
             }
         }
         .background(theme.colors.background)
@@ -137,8 +137,8 @@ extension UserProfileMfaAddSmsView {
 
     private func reserveForSecondFactor(phoneNumber: PhoneNumber) async {
         do {
-            let phoneNumber = try await phoneNumber.setReservedForSecondFactor()
-            if let backupCodes = phoneNumber.backupCodes {
+            let phoneNumber: PhoneNumber = try await phoneNumber.setReservedForSecondFactor()
+            if let backupCodes: [String] = phoneNumber.backupCodes {
                 path.append(Destination.backupCodes(backupCodes))
             } else {
                 sharedState.presentedAddMfaType = nil
@@ -159,8 +159,8 @@ struct AddMfaSmsRow: View {
     let isSelected: Bool
 
     var country: CountryCodePickerViewController.Country? {
-        if let phoneNumber = try? utility.parse(phoneNumber.phoneNumber),
-            let regionId = phoneNumber.regionID
+        if let phoneNumber: PhoneNumberKit.PhoneNumber = try? utility.parse(phoneNumber.phoneNumber),
+            let regionId: String = phoneNumber.regionID
         {
             return CountryCodePickerViewController.Country(
                 for: regionId,

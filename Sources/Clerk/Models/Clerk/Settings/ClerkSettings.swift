@@ -44,7 +44,7 @@ extension Clerk {
             self.debugMode = debugMode
             self.telemetryEnabled = telemetryEnabled
             self.keychainConfig = keychainConfig
-            self.proxyUrl = proxyUrl.flatMap { URL(string: $0) }
+            self.proxyUrl = proxyUrl.flatMap { (urlString: String) -> URL? in URL(string: urlString) }
             self.redirectConfig = redirectConfig
         }
     }

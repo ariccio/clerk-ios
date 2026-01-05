@@ -12,26 +12,26 @@ import Get
 // The purpose of this actor is to NOT trigger refreshes of tokens if a refresh is already in progress.
 // This is not a token cache. It is only responsible to returning in progress tasks to refresh a token.
 actor SessionTokenFetcher {
-    static let shared = SessionTokenFetcher()
+    static let shared: SessionTokenFetcher = SessionTokenFetcher()
 
     // Key is `tokenCacheKey` property of a `session`
     var tokenTasks: [String: Task<TokenResource?, Error>] = [:]
 
     func getToken(_ session: Session, options: Session.GetTokenOptions = .init()) async throws -> TokenResource? {
 
-        let cacheKey = session.tokenCacheKey(template: options.template)
+        let cacheKey: String = session.tokenCacheKey(template: options.template)
 
-        if let inProgressTask = tokenTasks[cacheKey] {
+        if let inProgressTask: Task<TokenResource?, Error> = tokenTasks[cacheKey] {
             return try await inProgressTask.value
         }
 
-        let task: Task<TokenResource?, Error> = Task {
+        let task: Task<TokenResource?, Error> = Task { () -> TokenResource? in
             return try await fetchToken(session, options: options)
         }
 
         tokenTasks[cacheKey] = task
 
-        let result = await task.result
+        let result: Result<TokenResource?, Error> = await task.result
 
         // clear the inProgressTask on success AND failure
         tokenTasks[cacheKey] = nil
@@ -44,11 +44,11 @@ actor SessionTokenFetcher {
        */
     @discardableResult @MainActor
     func fetchToken(_ session: Session, options: Session.GetTokenOptions = .init()) async throws -> TokenResource? {
-        let cacheKey = session.tokenCacheKey(template: options.template)
+        let cacheKey: String = session.tokenCacheKey(template: options.template)
 
         if options.skipCache == false,
-            let token = await SessionTokensCache.shared.getToken(cacheKey: cacheKey),
-            let expiresAt = token.decodedJWT?.expiresAt,
+            let token: TokenResource = await SessionTokensCache.shared.getToken(cacheKey: cacheKey),
+            let expiresAt: Date = token.decodedJWT?.expiresAt,
             Date.now.distance(to: expiresAt) > options.expirationBuffer
         {
             return token
@@ -56,21 +56,21 @@ actor SessionTokenFetcher {
 
         var token: TokenResource?
 
-        if let template = options.template {
-            let request = Request<TokenResource?>.init(
+        if let template: String = options.template {
+            let request: Request<TokenResource?> = Request<TokenResource?>.init(
                 path: "/v1/client/sessions/\(session.id)/tokens/\(template)",
                 method: .post
             )
             token = try await Container.shared.apiClient().send(request).value
         } else {
-            let request = Request<TokenResource?>.init(
+            let request: Request<TokenResource?> = Request<TokenResource?>.init(
                 path: "/v1/client/sessions/\(session.id)/tokens",
                 method: .post
             )
             token = try await Container.shared.apiClient().send(request).value
         }
 
-        if let token {
+        if let token: TokenResource = token {
             await SessionTokensCache.shared.insertToken(token, cacheKey: cacheKey)
         }
 
@@ -80,7 +80,7 @@ actor SessionTokenFetcher {
 }
 
 actor SessionTokensCache {
-    static let shared = SessionTokensCache()
+    static let shared: SessionTokensCache = SessionTokensCache()
 
     private var cache: [String: TokenResource] = [:]
 

@@ -46,9 +46,9 @@ struct SignInGetHelpView: View {
 extension SignInGetHelpView {
 
     func openEmail(to: String) {
-        let urlString = "mailto:\(to)"
+        let urlString: String = "mailto:\(to)"
 
-        if let url = URL(string: urlString) {
+        if let url: URL = URL(string: urlString) {
             UIApplication.shared.open(url)
         }
     }

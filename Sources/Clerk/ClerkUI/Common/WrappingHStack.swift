@@ -21,11 +21,11 @@ struct WrappingHStack: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let rows = calculateRows(proposal: proposal, subviews: subviews)
+        let rows: [RowData] = calculateRows(proposal: proposal, subviews: subviews)
 
-        let maxWidth = rows.map { $0.width }.max() ?? 0
-        let totalHeight = rows.enumerated().reduce(0) { result, row in
-            let (index, rowData) = row
+        let maxWidth: CGFloat = rows.map { (rowData: RowData) -> CGFloat in rowData.width }.max() ?? 0
+        let totalHeight: CGFloat = rows.enumerated().reduce(0) { (result: CGFloat, row: (offset: Int, element: RowData)) -> CGFloat in
+            let (index, rowData): (Int, RowData) = row
             return result + rowData.height + (index > 0 ? lineSpacing : 0)
         }
 
@@ -33,11 +33,11 @@ struct WrappingHStack: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let rows = calculateRows(proposal: proposal, subviews: subviews)
-        var currentY = bounds.minY
+        let rows: [RowData] = calculateRows(proposal: proposal, subviews: subviews)
+        var currentY: CGFloat = bounds.minY
 
-        for row in rows {
-            let rowBounds = CGRect(
+        for row: RowData in rows {
+            let rowBounds: CGRect = CGRect(
                 x: bounds.minX,
                 y: currentY,
                 width: bounds.width,
@@ -50,15 +50,15 @@ struct WrappingHStack: Layout {
     }
 
     private func calculateRows(proposal: ProposedViewSize, subviews: Subviews) -> [RowData] {
-        let availableWidth = proposal.width ?? .infinity
+        let availableWidth: CGFloat = proposal.width ?? .infinity
         var rows: [RowData] = []
         var currentRow: [SubviewData] = []
         var currentRowWidth: CGFloat = 0
 
-        for subview in subviews {
-            let subviewSize = subview.sizeThatFits(.unspecified)
-            let subviewWidth = subviewSize.width
-            let requiredWidth = currentRowWidth + (currentRow.isEmpty ? 0 : spacing) + subviewWidth
+        for subview: LayoutSubview in subviews {
+            let subviewSize: CGSize = subview.sizeThatFits(.unspecified)
+            let subviewWidth: CGFloat = subviewSize.width
+            let requiredWidth: CGFloat = currentRowWidth + (currentRow.isEmpty ? 0 : spacing) + subviewWidth
 
             if requiredWidth <= availableWidth || currentRow.isEmpty {
                 // Add to current row
@@ -86,10 +86,10 @@ struct WrappingHStack: Layout {
     }
 
     private func placeRow(row: RowData, in bounds: CGRect, alignment: Alignment) {
-        let rowHeight = row.height
+        let rowHeight: CGFloat = row.height
 
         // Calculate horizontal alignment
-        let totalRowWidth = row.width
+        let totalRowWidth: CGFloat = row.width
         let startX: CGFloat
         switch alignment.horizontal {
         case .leading:
@@ -100,11 +100,11 @@ struct WrappingHStack: Layout {
             startX = bounds.minX + (bounds.width - totalRowWidth) / 2
         }
 
-        var currentX = startX
+        var currentX: CGFloat = startX
 
-        for subviewData in row.subviews {
-            let subview = subviewData.subview
-            let size = subviewData.size
+        for subviewData: SubviewData in row.subviews {
+            let subview: LayoutSubview = subviewData.subview
+            let size: CGSize = subviewData.size
 
             // Calculate vertical alignment
             let yPosition: CGFloat
@@ -117,7 +117,7 @@ struct WrappingHStack: Layout {
                 yPosition = bounds.minY + (rowHeight - size.height) / 2
             }
 
-            let position = CGPoint(x: currentX, y: yPosition)
+            let position: CGPoint = CGPoint(x: currentX, y: yPosition)
             subview.place(at: position, proposal: ProposedViewSize(size))
 
             currentX += size.width + spacing

@@ -27,7 +27,7 @@ public struct Client: Codable, Sendable, Equatable {
 
     /// A list of active sessions on this client.
     public var activeSessions: [Session] {
-        sessions.filter { $0.status == .active }
+        sessions.filter { (session: Session) -> Bool in session.status == .active }
     }
 
     /// The ID of the last active Session on this client.

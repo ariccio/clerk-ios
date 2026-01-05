@@ -22,9 +22,9 @@ extension Session {
 extension SessionActivity {
 
     var deviceText: Text {
-        if let deviceType {
+        if let deviceType: String = deviceType {
             return Text(verbatim: deviceType)
-        } else if let isMobile {
+        } else if let isMobile: Bool = isMobile {
             return Text(isMobile ? "Mobile device" : "Desktop device", bundle: .module)
         } else {
             return Text("Unknown device", bundle: .module)
@@ -36,15 +36,18 @@ extension SessionActivity {
     }
 
     var browserFormatted: String {
-        [browserName, browserVersion].compactMap(\.self).joined(separator: " ")
+        let formatted: String = [browserName, browserVersion].compactMap(\.self).joined(separator: " ")
+        return formatted
     }
 
     var locationFormatted: String {
-        [city, country].compactMap(\.self).joined(separator: ", ")
+        let formatted: String = [city, country].compactMap(\.self).joined(separator: ", ")
+        return formatted
     }
 
     var ipAndLocationFormatted: String {
-        [ipAddress, "(\(locationFormatted))"].compactMap(\.self).joined(separator: " ")
+        let formatted: String = [ipAddress, "(\(locationFormatted))"].compactMap(\.self).joined(separator: " ")
+        return formatted
     }
 
 }

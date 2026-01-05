@@ -59,7 +59,7 @@ struct SignInFactorOnePasskeyView: View {
 
                     AsyncButton {
                         await authWithPasskey()
-                    } label: { isRunning in
+                    } label: { (isRunning: Bool) in
                         HStack(spacing: 4) {
                             Text("Continue", bundle: .module)
                             Image("icon-triangle-right", bundle: .module)
@@ -115,7 +115,7 @@ struct SignInFactorOnePasskeyView: View {
 extension SignInFactorOnePasskeyView {
 
     func authWithPasskey() async {
-        guard var signIn else {
+        guard var signIn: SignIn = clerk.client?.signIn else {
             authState.path = []
             return
         }
@@ -125,7 +125,7 @@ extension SignInFactorOnePasskeyView {
 
         do {
             signIn = try await signIn.prepareFirstFactor(strategy: .passkey)
-            let credential = try await signIn.getCredentialForPasskey()
+            let credential: AuthorizationResult = try await signIn.getCredentialForPasskey()
             signIn = try await signIn.attemptFirstFactor(
                 strategy: .passkey(publicKeyCredential: credential)
             )

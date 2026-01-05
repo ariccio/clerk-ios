@@ -100,18 +100,18 @@ extension ExternalAccount {
     @discardableResult @MainActor
     public func reauthorize(prefersEphemeralWebBrowserSession: Bool = false) async throws -> ExternalAccount {
         guard
-            let redirectUrl = verification?.externalVerificationRedirectUrl,
-            let url = URL(string: redirectUrl)
+            let redirectUrl: String = verification?.externalVerificationRedirectUrl,
+            let url: URL = URL(string: redirectUrl)
         else {
             throw ClerkClientError(message: "Redirect URL is missing or invalid. Unable to start external authentication flow.")
         }
 
-        let authSession = WebAuthentication(url: url, prefersEphemeralWebBrowserSession: prefersEphemeralWebBrowserSession)
+        let authSession: WebAuthentication = WebAuthentication(url: url, prefersEphemeralWebBrowserSession: prefersEphemeralWebBrowserSession)
 
         _ = try await authSession.start()
 
         try await Client.get()
-        guard let externalAccount = Clerk.shared.user?.externalAccounts.first(where: { $0.id == id }) else {
+        guard let externalAccount: ExternalAccount = Clerk.shared.user?.externalAccounts.first(where: { (account: ExternalAccount) -> Bool in account.id == id }) else {
             throw ClerkClientError(message: "Something went wrong. Please try again.")
         }
         return externalAccount
@@ -127,7 +127,7 @@ extension ExternalAccount {
 extension ExternalAccount {
 
     static var mockVerified: ExternalAccount {
-        .init(
+        let account: ExternalAccount = .init(
             id: "1",
             identificationId: "1",
             provider: "oauth_google",
@@ -142,10 +142,11 @@ extension ExternalAccount {
             label: nil,
             verification: .mockExternalAccountVerifiedVerification
         )
+        return account
     }
 
     static var mockUnverified: ExternalAccount {
-        .init(
+        let account: ExternalAccount = .init(
             id: "1",
             identificationId: "1",
             provider: "oauth_google",
@@ -160,6 +161,7 @@ extension ExternalAccount {
             label: nil,
             verification: .mockExternalAccountUnverifiedVerification
         )
+        return account
     }
 
 }

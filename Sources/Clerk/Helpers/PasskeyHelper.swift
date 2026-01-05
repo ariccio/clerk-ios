@@ -18,11 +18,11 @@ final class PasskeyHelper: NSObject {
 
     @MainActor
     var domain: String {
-        guard let urlComponents = URLComponents(string: Clerk.shared.frontendApiUrl) else {
+        guard let urlComponents: URLComponents = URLComponents(string: Clerk.shared.frontendApiUrl) else {
             return ""
         }
 
-        let host = urlComponents.host ?? ""
+        let host: String = urlComponents.host ?? ""
         return host.replacingOccurrences(of: "www.", with: "")
     }
 
@@ -30,15 +30,15 @@ final class PasskeyHelper: NSObject {
 
     @MainActor
     func signIn(challenge: Data, preferImmediatelyAvailableCredentials: Bool) async throws -> ASAuthorization {
-        return try await withCheckedThrowingContinuation { continuation in
+        return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<ASAuthorization, Error>) in
             self.continuation = continuation
 
-            let publicKeyCredentialProvider = ASAuthorizationPlatformPublicKeyCredentialProvider(relyingPartyIdentifier: domain)
+            let publicKeyCredentialProvider: ASAuthorizationPlatformPublicKeyCredentialProvider = ASAuthorizationPlatformPublicKeyCredentialProvider(relyingPartyIdentifier: domain)
 
-            let assertionRequest = publicKeyCredentialProvider.createCredentialAssertionRequest(challenge: challenge)
+            let assertionRequest: ASAuthorizationPlatformPublicKeyCredentialAssertionRequest = publicKeyCredentialProvider.createCredentialAssertionRequest(challenge: challenge)
 
             // Pass in any mix of supported sign-in request types.
-            let authController = ASAuthorizationController(authorizationRequests: [assertionRequest])
+            let authController: ASAuthorizationController = ASAuthorizationController(authorizationRequests: [assertionRequest])
             authController.delegate = self
             authController.presentationContextProvider = self
             Self.controller = authController
@@ -69,15 +69,15 @@ final class PasskeyHelper: NSObject {
     #if os(iOS) && !targetEnvironment(macCatalyst)
     @MainActor
     func beginAutoFillAssistedPasskeySignIn(challenge: Data) async throws -> ASAuthorization {
-        return try await withCheckedThrowingContinuation { continuation in
+        return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<ASAuthorization, Error>) in
             self.continuation = continuation
 
-            let publicKeyCredentialProvider = ASAuthorizationPlatformPublicKeyCredentialProvider(relyingPartyIdentifier: domain)
+            let publicKeyCredentialProvider: ASAuthorizationPlatformPublicKeyCredentialProvider = ASAuthorizationPlatformPublicKeyCredentialProvider(relyingPartyIdentifier: domain)
 
-            let assertionRequest = publicKeyCredentialProvider.createCredentialAssertionRequest(challenge: challenge)
+            let assertionRequest: ASAuthorizationPlatformPublicKeyCredentialAssertionRequest = publicKeyCredentialProvider.createCredentialAssertionRequest(challenge: challenge)
 
             // AutoFill-assisted requests only support ASAuthorizationPlatformPublicKeyCredentialAssertionRequest.
-            let authController = ASAuthorizationController(authorizationRequests: [assertionRequest])
+            let authController: ASAuthorizationController = ASAuthorizationController(authorizationRequests: [assertionRequest])
             authController.delegate = self
             authController.presentationContextProvider = self
             Self.controller = authController
@@ -89,12 +89,12 @@ final class PasskeyHelper: NSObject {
 
     @MainActor
     func createPasskey(challenge: Data, name: String, userId: Data) async throws -> ASAuthorization {
-        return try await withCheckedThrowingContinuation { continuation in
+        return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<ASAuthorization, Error>) in
             self.continuation = continuation
 
-            let publicKeyCredentialProvider = ASAuthorizationPlatformPublicKeyCredentialProvider(relyingPartyIdentifier: domain)
+            let publicKeyCredentialProvider: ASAuthorizationPlatformPublicKeyCredentialProvider = ASAuthorizationPlatformPublicKeyCredentialProvider(relyingPartyIdentifier: domain)
 
-            let registrationRequest = publicKeyCredentialProvider.createCredentialRegistrationRequest(
+            let registrationRequest: ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest = publicKeyCredentialProvider.createCredentialRegistrationRequest(
                 challenge: challenge,
                 name: name,
                 userID: userId
@@ -102,7 +102,7 @@ final class PasskeyHelper: NSObject {
 
             // Use only ASAuthorizationPlatformPublicKeyCredentialRegistrationRequests or
             // ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequests here.
-            let authController = ASAuthorizationController(authorizationRequests: [registrationRequest])
+            let authController: ASAuthorizationController = ASAuthorizationController(authorizationRequests: [registrationRequest])
             authController.delegate = self
             authController.presentationContextProvider = self
             Self.controller = authController
@@ -116,7 +116,7 @@ final class PasskeyHelper: NSObject {
 extension PasskeyHelper: ASAuthorizationControllerDelegate {
 
     public func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
-        let logger = Logger()
+        let logger: Logger = Logger()
         switch authorization.credential {
         case let credentialRegistration as ASAuthorizationPlatformPublicKeyCredentialRegistration:
             logger.log("A new passkey was registered: \(credentialRegistration)")

@@ -39,7 +39,7 @@ extension ClerkPhoneNumberField {
         }
 
         var allCountriesExceptDefault: [CountryCodePickerViewController.Country] {
-            utility.allCountries.filter { country in
+            utility.allCountries.filter { (country: CountryCodePickerViewController.Country) -> Bool in
                 country.code != defaultCountry.code
             }
         }
@@ -188,7 +188,7 @@ struct ClerkPhoneNumberField: View {
                             .animation(.default.delay(0.2)) {
                                 $0.opacity(isFocusedOrFilled ? 1 : 0)
                             }
-                            .onChange(of: displayText) { _, newValue in
+                            .onChange(of: displayText) { (oldValue: String, newValue: String) in
                                 textDidUpdate(text: newValue)
                             }
                     }

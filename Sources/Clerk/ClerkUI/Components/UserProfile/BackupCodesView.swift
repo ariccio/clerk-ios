@@ -62,14 +62,14 @@ struct BackupCodesView: View {
         .preGlassSolidNavBar()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
+                Button(action: {
                     switch mfaType {
                     case .phoneCode, .authenticatorApp:
                         sharedState.presentedAddMfaType = nil
                     case .backupCodes:
                         dismiss()
                     }
-                } label: {
+                }) {
                     Text("Done", bundle: .module)
                         .font(theme.fonts.body)
                         .fontWeight(.semibold)
@@ -100,7 +100,7 @@ struct BackupCodesGrid: View {
 
     let backupCodes: [String]
 
-    private let columns = [
+    private let columns: [GridItem] = [
         GridItem(.flexible(), spacing: 10),
         GridItem(.flexible(), spacing: 10)
     ]

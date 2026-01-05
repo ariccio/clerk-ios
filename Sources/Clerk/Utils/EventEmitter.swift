@@ -51,17 +51,17 @@ final public class EventEmitter<Event: Sendable> {
     /// }
     /// ```
     public var events: AsyncStream<Event> {
-        let id = UUID()
+        let id: UUID = UUID()
 
         // Capture a weak reference to self to avoid strong reference cycles
-        weak var weakSelf = self
+        weak var weakSelf: EventEmitter<Event>? = self
 
-        return AsyncStream<Event> { continuation in
+        return AsyncStream<Event> { (continuation: AsyncStream<Event>.Continuation) in
             // Store the continuation for broadcasting
             self.continuations[id] = continuation
 
             // Clean up when the stream is terminated
-            continuation.onTermination = { @Sendable _ in
+            continuation.onTermination = { @Sendable (reason: AsyncStream<Event>.Continuation.Termination) in
                 Task { @MainActor in
                     weakSelf?.continuations.removeValue(forKey: id)
                 }
@@ -79,7 +79,8 @@ final public class EventEmitter<Event: Sendable> {
     /// ```
     public func send(_ event: Event) {
         for continuation in continuations.values {
-            continuation.yield(event)
+            let c: AsyncStream<Event>.Continuation = continuation
+            c.yield(event)
         }
     }
 
@@ -88,7 +89,8 @@ final public class EventEmitter<Event: Sendable> {
     /// Use this to cleanly shut down the event emitter.
     public func finish() {
         for continuation in continuations.values {
-            continuation.finish()
+            let c: AsyncStream<Event>.Continuation = continuation
+            c.finish()
         }
         continuations.removeAll()
     }

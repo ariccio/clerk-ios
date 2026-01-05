@@ -19,7 +19,8 @@ extension EmailAddress {
         var requestBody: RequestBody {
             switch self {
             case .emailCode:
-                return .init(strategy: "email_code")
+                let body: RequestBody = .init(strategy: "email_code")
+                return body
             }
         }
 

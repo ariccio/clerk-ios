@@ -82,9 +82,10 @@ actor TelemetryCollector {
             sdk: environment.sdkName,
             sdkVersion: environment.sdkVersion
         )
-        
+
         // Start periodic flushing after initialization
-        Task { await self.startPeriodicFlushing() }
+        let flushTask: Task<Void, Never> = Task { await self.startPeriodicFlushing() }
+        _ = flushTask
     }
     
     deinit {
@@ -96,16 +97,16 @@ actor TelemetryCollector {
     ///
     /// - Parameter raw: The raw event description to record.
     func record(_ raw: TelemetryEventRaw) async {
-        let prepared = await preparePayload(event: raw.event, payload: raw.payload)
-        let recordResult = await shouldRecord(prepared, eventSamplingRate: raw.eventSamplingRate)
-        
+        let prepared: TelemetryEvent = await preparePayload(event: raw.event, payload: raw.payload)
+        let recordResult: RecordResult = await shouldRecord(prepared, eventSamplingRate: raw.eventSamplingRate)
+
         // Log exactly once in debug: either as normal or as [skipped] with reason
         if recordResult.shouldRecord {
             await logEventIfDebug(name: prepared.event, prepared)
         } else {
             await logEventIfDebug(name: "[skipped - \(recordResult.reason)] \(prepared.event)", prepared)
         }
-        
+
         if !recordResult.shouldRecord { return }
         buffer.append(prepared)
         await scheduleFlushIfNeeded()
@@ -114,14 +115,14 @@ actor TelemetryCollector {
     // MARK: Private helpers
 
     private func shouldRecord(_ prepared: TelemetryEvent, eventSamplingRate: Double?) async -> RecordResult {
-        guard await environment.isTelemetryEnabled() else { 
+        guard await environment.isTelemetryEnabled() else {
             return RecordResult(shouldRecord: false, reason: "telemetry disabled")
         }
-        guard await environment.instanceTypeString() == "development" else { 
+        guard await environment.instanceTypeString() == "development" else {
             return RecordResult(shouldRecord: false, reason: "production instance")
         }
-        
-        let samplingResult = await shouldBeSampled(prepared, eventSamplingRate: eventSamplingRate)
+
+        let samplingResult: RecordResult = await shouldBeSampled(prepared, eventSamplingRate: eventSamplingRate)
         return RecordResult(shouldRecord: samplingResult.shouldRecord, reason: samplingResult.reason)
     }
 
@@ -130,54 +131,54 @@ actor TelemetryCollector {
         if config.disableThrottling {
             return RecordResult(shouldRecord: true, reason: "throttling disabled")
         }
-        
-        let randomSeed = Double.random(in: 0...1)
-        let globalOk = randomSeed <= config.samplingRate
-        let eventOk = eventSamplingRate.map { randomSeed <= $0 } ?? true
-        
+
+        let randomSeed: Double = Double.random(in: 0...1)
+        let globalOk: Bool = randomSeed <= config.samplingRate
+        let eventOk: Bool = eventSamplingRate.map { (rate: Double) in randomSeed <= rate } ?? true
+
         if !globalOk {
             return RecordResult(shouldRecord: false, reason: "global sampling (\(Int(config.samplingRate * 100))%)")
         }
-        
-        if !eventOk, let eventRate = eventSamplingRate {
+
+        if !eventOk, let eventRate: Double = eventSamplingRate {
             return RecordResult(shouldRecord: false, reason: "event sampling (\(Int(eventRate * 100))%)")
         }
-        
-        let isThrottled = await throttler.isEventThrottled(prepared)
+
+        let isThrottled: Bool = await throttler.isEventThrottled(prepared)
         if isThrottled {
             return RecordResult(shouldRecord: false, reason: "throttled")
         }
-        
+
         return RecordResult(shouldRecord: true, reason: "accepted")
     }
 
     /// Initializes and starts the periodic flushing system
     private func startPeriodicFlushing() {
         flushTimer = Task { [weak self] in
-            guard let self else { return }
-            
+            guard let self: TelemetryCollector else { return }
+
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(config.flushInterval))
-                
-                let hasEvents = await self.hasBufferedEvents()
+
+                let hasEvents: Bool = await self.hasBufferedEvents()
                 if hasEvents {
                     await self.flush()
                 }
             }
         }
     }
-    
+
     private func hasBufferedEvents() -> Bool {
         !buffer.isEmpty
     }
-    
+
     private func scheduleFlushIfNeeded() async {
-        let isBufferFull = buffer.count >= config.maxBufferSize
+        let isBufferFull: Bool = buffer.count >= config.maxBufferSize
         if isBufferFull {
             // Cancel any pending flush and schedule an immediate background flush
             flushTask?.cancel()
             flushTask = Task { [weak self] in
-                guard let self else { return }
+                guard let self: TelemetryCollector else { return }
                 await self.flush()
             }
         }
@@ -187,21 +188,21 @@ actor TelemetryCollector {
 
     /// Flush buffered events to the telemetry endpoint.
     func flush() async {
-        let eventsToSend = buffer
+        let eventsToSend: [TelemetryEvent] = buffer
         buffer.removeAll(keepingCapacity: true)
 
         guard !eventsToSend.isEmpty else { return }
 
-        let body = ["events": eventsToSend]
-        guard let requestBody = try? JSONEncoder().encode(body) else { return }
+        let body: [String: [TelemetryEvent]] = ["events": eventsToSend]
+        guard let requestBody: Data = try? JSONEncoder().encode(body) else { return }
 
-        var request = URLRequest(url: config.endpoint.appendingPathComponent("v1/event"))
+        var request: URLRequest = URLRequest(url: config.endpoint.appendingPathComponent("v1/event"))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = requestBody
 
         do {
-            let _ = try await config.networkRequester.data(for: request)
+            let _: (Data, URLResponse) = try await config.networkRequester.data(for: request)
         } catch {
             if await isDebugModeEnabled() {
                 ClerkLogger.logNetworkError(
@@ -221,8 +222,8 @@ actor TelemetryCollector {
 
     /// Enrich the raw event with SDK metadata and instance information.
     private func preparePayload(event: String, payload: [String: JSON]) async -> TelemetryEvent {
-        let instanceTypeString = await environment.instanceTypeString()
-        let publishableKey = await environment.publishableKey()
+        let instanceTypeString: String = await environment.instanceTypeString()
+        let publishableKey: String? = await environment.publishableKey()
         return TelemetryEvent(
             event: event,
             it: instanceTypeString,

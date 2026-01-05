@@ -29,7 +29,7 @@ struct LegalConsentView: View {
     }
 
     private var markdownText: String {
-        var text = String(localized: "I agree to the ", bundle: .module)
+        var text: String = String(localized: "I agree to the ", bundle: .module)
 
         if hasTerms {
             text += "[\(String(localized: "Terms of Service", bundle: .module))](LegalConsentView://terms)"
@@ -81,25 +81,25 @@ struct LegalConsentView: View {
 }
 
 #Preview {
-    @Previewable @State var isAccepted = false
+    @Previewable @State var isAccepted: Bool = false
 
     VStack(spacing: 20) {
         LegalConsentView(
             isAccepted: $isAccepted,
-            onTermsTap: {},
-            onPrivacyTap: {}
+            onTermsTap: { () -> Void in },
+            onPrivacyTap: { () -> Void in }
         )
 
         LegalConsentView(
             isAccepted: $isAccepted,
-            onTermsTap: {},
+            onTermsTap: { () -> Void in },
             onPrivacyTap: nil
         )
 
         LegalConsentView(
             isAccepted: $isAccepted,
             onTermsTap: nil,
-            onPrivacyTap: {}
+            onPrivacyTap: { () -> Void in }
         )
 
         LegalConsentView(

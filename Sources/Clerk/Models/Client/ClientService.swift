@@ -20,7 +20,7 @@ extension Container {
 struct ClientService {
 
     var get: @MainActor () async throws -> Client? = {
-        let request = Request<ClientResponse<Client?>>(path: "/v1/client")
+        let request: Request<ClientResponse<Client?>> = Request<ClientResponse<Client?>>(path: "/v1/client")
         return try await Container.shared.apiClient().send(request).value.response
     }
 

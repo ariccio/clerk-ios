@@ -62,10 +62,10 @@ struct UserProfileMfaRow: View {
             if user?.totpEnabled != true && !phoneNumber.defaultSecondFactor {
                 AsyncButton {
                     await makeDefaultSecondFactor(phoneNumber: phoneNumber)
-                } label: { _ in
+                } label: { (isRunning: Bool) in
                     Text("Set as default", bundle: .module)
                 }
-                .onIsRunningChanged { isLoading = $0 }
+                .onIsRunningChanged { (isLoadingValue: Bool) in isLoading = isLoadingValue }
                 .onDisappear { isLoading = false }
             }
 
@@ -75,10 +75,10 @@ struct UserProfileMfaRow: View {
         case .backupCodes:
             AsyncButton {
                 await regenerateBackupCodes()
-            } label: { isRunning in
+            } label: { (isRunning: Bool) in
                 Text("Regenerate", bundle: .module)
             }
-            .onIsRunningChanged { isLoading = $0 }
+            .onIsRunningChanged { (isLoadingValue: Bool) in isLoading = isLoadingValue }
         }
     }
 
@@ -133,8 +133,8 @@ struct UserProfileMfaRow: View {
                 .frame(height: 1)
                 .foregroundStyle(theme.colors.border)
         }
-        .onChange(of: removeResource) {
-            if $1 != nil { isConfirmingRemoval = true }
+        .onChange(of: removeResource) { (_ oldValue: RemoveResource?, _ newValue: RemoveResource?) in
+            if newValue != nil { isConfirmingRemoval = true }
         }
         .confirmationDialog(
             removeResource?.messageLine1 ?? "",
@@ -143,10 +143,10 @@ struct UserProfileMfaRow: View {
             actions: {
                 AsyncButton(role: .destructive) {
                     await removeResource()
-                } label: { isRunning in
+                } label: { (isRunning: Bool) in
                     Text(removeResource?.title ?? "", bundle: .module)
                 }
-                .onIsRunningChanged { isLoading = $0 }
+                .onIsRunningChanged { (isLoadingValue: Bool) in isLoading = isLoadingValue }
 
                 Button(role: .cancel) {
                     isConfirmingRemoval = false
@@ -156,7 +156,7 @@ struct UserProfileMfaRow: View {
                 }
             }
         )
-        .sheet(item: $backupCodes) { backupCodes in
+        .sheet(item: $backupCodes) { (backupCodes: BackupCodeResource) in
             NavigationStack {
                 BackupCodesView(backupCodes: backupCodes.codes)
             }
@@ -171,7 +171,7 @@ extension UserProfileMfaRow {
 
         do {
             try await removeResource?.deleteAction()
-        } catch {
+        } catch let error as Error {
             self.error = error
             ClerkLogger.error("Failed to remove MFA resource", error: error)
         }
@@ -180,18 +180,18 @@ extension UserProfileMfaRow {
     private func makeDefaultSecondFactor(phoneNumber: PhoneNumber) async {
         do {
             try await phoneNumber.makeDefaultSecondFactor()
-        } catch {
+        } catch let error as Error {
             self.error = error
             ClerkLogger.error("Failed to make phone number default second factor", error: error)
         }
     }
 
     private func regenerateBackupCodes() async {
-        guard let user else { return }
+        guard let user: User = user else { return }
 
         do {
             self.backupCodes = try await user.createBackupCodes()
-        } catch {
+        } catch let error as Error {
             self.error = error
             ClerkLogger.error("Failed to regenerate backup codes", error: error)
         }

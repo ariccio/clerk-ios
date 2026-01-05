@@ -28,14 +28,14 @@ struct AppAttestHelper {
     /// - Returns: A challenge string received from the server.
     /// - Throws: `AttestationError.unableToGetChallengeFromServer` if the challenge cannot be retrieved.
     private static func getChallenge() async throws -> String {
-        let request = Request<[String: String]>.init(
+        let request: Request<[String: String]> = Request<[String: String]>.init(
             path: "/v1/client/device_attestation/challenges",
             method: .post
         )
 
-        let response = try await Container.shared.apiClient().send(request).value
+        let response: [String: String] = try await Container.shared.apiClient().send(request).value
 
-        guard let challenge = response["challenge"] else {
+        guard let challenge: String = response["challenge"] else {
             throw AttestationError.unableToGetChallengeFromServer
         }
 
@@ -51,15 +51,15 @@ struct AppAttestHelper {
             throw AttestationError.unsupportedDevice
         }
 
-        let challenge = try await getChallenge()
-        let keyId = try await DCAppAttestService.shared.generateKey()
+        let challenge: String = try await getChallenge()
+        let keyId: String = try await DCAppAttestService.shared.generateKey()
 
-        guard let challengeData = challenge.data(using: .utf8) else {
+        guard let challengeData: Data = challenge.data(using: .utf8) else {
             throw AttestationError.unableToFormatChallengeAsData
         }
 
-        let clientDataHash = Data(SHA256.hash(data: challengeData))
-        let attestation = try await DCAppAttestService.shared.attestKey(keyId, clientDataHash: clientDataHash)
+        let clientDataHash: Data = Data(SHA256.hash(data: challengeData))
+        let attestation: Data = try await DCAppAttestService.shared.attestKey(keyId, clientDataHash: clientDataHash)
         try await verify(keyId: keyId, challenge: challenge, attestation: attestation)
 
         try Container.shared.keychain().set(keyId, forKey: keychainKey)
@@ -73,14 +73,14 @@ struct AppAttestHelper {
     ///   - attestation: The attestation data.
     /// - Throws: An error if verification fails.
     private static func verify(keyId: String, challenge: String, attestation: Data) async throws {
-        let body = [
+        let body: [String: String?] = [
             "key_id": keyId,
             "challenge": challenge,
             "attestation": attestation.base64EncodedString(),
             "bundle_id": Bundle.main.bundleIdentifier
         ]
 
-        let request = Request(
+        let request: Request = Request(
             path: "/v1/client/device_attestation/verify",
             method: .post,
             body: body
@@ -95,14 +95,14 @@ struct AppAttestHelper {
     /// - Throws: An error if assertion generation fails.
     private static func createAssertion(payload: Data) async throws -> String {
         let keyId: String
-        if let existingKeyId = Self.keyId {
+        if let existingKeyId: String = Self.keyId {
             keyId = existingKeyId
         } else {
             keyId = try await performDeviceAttestation()
         }
 
-        let hash = Data(SHA256.hash(data: payload))
-        let assertion = try await DCAppAttestService.shared.generateAssertion(keyId, clientDataHash: hash)
+        let hash: Data = Data(SHA256.hash(data: payload))
+        let assertion: Data = try await DCAppAttestService.shared.generateAssertion(keyId, clientDataHash: hash)
         return assertion.base64EncodedString()
     }
 
@@ -114,14 +114,14 @@ struct AppAttestHelper {
             throw AttestationError.unsupportedDevice
         }
 
-        let challenge = try await getChallenge()
-        guard let clientId = clientId else {
+        let challenge: String = try await getChallenge()
+        guard let clientId: String = clientId else {
             throw ClerkClientError(message: "Client ID is unavailble.")
         }
-        let payload = try JSONEncoder().encode(["client_id": clientId, "challenge": challenge])
-        let assertion = try await createAssertion(payload: payload)
+        let payload: Data = try JSONEncoder().encode(["client_id": clientId, "challenge": challenge])
+        let assertion: String = try await createAssertion(payload: payload)
 
-        let body = [
+        let body: [String: String?] = [
             "client_data": String(decoding: payload, as: UTF8.self),
             "assertion": assertion,
             "challenge": challenge,
@@ -129,7 +129,7 @@ struct AppAttestHelper {
             "bundle_id": Bundle.main.bundleIdentifier
         ]
 
-        let request = Request(
+        let request: Request = Request(
             path: "/v1/client/verify",
             method: .post,
             body: body

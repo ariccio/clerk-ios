@@ -77,7 +77,7 @@ struct UserProfileAddConnectedAccountView: View {
                 }
                 .onGeometryChange(for: CGFloat.self) { proxy in
                     proxy.size.height
-                } action: { newValue in
+                } action: { (newValue: CGFloat) in
                     contentHeight = newValue + UITabBarController().tabBar.frame.size.height + extraContentHeight
                 }
             }
@@ -93,10 +93,10 @@ extension UserProfileAddConnectedAccountView {
 
         do {
             if provider == .apple {
-                let credential = try await SignInWithAppleHelper.getAppleIdCredential()
+                let credential: SignInWithAppleHelper.AppleIdCredential = try await SignInWithAppleHelper.getAppleIdCredential()
                 try await user.createExternalAccount(provider: .apple, idToken: credential.tokenString)
             } else {
-                let newExternalAccount = try await user.createExternalAccount(provider: provider)
+                let newExternalAccount: ExternalAccount = try await user.createExternalAccount(provider: provider)
                 try await newExternalAccount.reauthorize()
             }
 

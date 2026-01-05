@@ -12,14 +12,16 @@ import Foundation
 extension SignUp {
 
     static let fieldPriority: [String] = ["email_address", "phone_number", "username", "password"]
-    static let individuallyCollectableFields = ["email_address", "phone_number", "username", "password"]
+    static let individuallyCollectableFields: [String] = ["email_address", "phone_number", "username", "password"]
 
     var firstFieldToCollect: String? {
-        missingFields.sortedByPriority(SignUp.fieldPriority).first
+        let sortedFields: [String] = missingFields.sortedByPriority(SignUp.fieldPriority)
+        return sortedFields.first
     }
 
     var firstFieldToVerify: String? {
-        unverifiedFields.sortedByPriority(SignUp.fieldPriority).first
+        let sortedFields: [String] = unverifiedFields.sortedByPriority(SignUp.fieldPriority)
+        return sortedFields.first
     }
 
     func fieldIsRequired(field: String) -> Bool {
@@ -27,7 +29,9 @@ extension SignUp {
     }
 
     var firstVerification: Verification? {
-        verifications.first(where: { $0.key == firstFieldToVerify })?.value
+        verifications.first(where: { (entry: (key: String, value: Verification)) -> Bool in
+            entry.key == firstFieldToVerify
+        })?.value
     }
 
     func fieldWasCollected(field: String) -> Bool {

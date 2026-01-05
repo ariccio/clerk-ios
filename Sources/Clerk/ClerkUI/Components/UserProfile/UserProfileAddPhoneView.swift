@@ -32,7 +32,7 @@ struct UserProfileAddPhoneView: View {
 
     init(desintation: Destination? = nil) {
         if case .verify(let phoneNumber) = desintation {
-            var path = NavigationPath()
+            var path: NavigationPath = NavigationPath()
             path.append(Destination.verify(phoneNumber))
             _path = State(initialValue: path)
         }
@@ -99,8 +99,8 @@ struct UserProfileAddPhoneView: View {
                         .foregroundStyle(theme.colors.foreground)
                 }
             }
-            .navigationDestination(for: Destination.self) {
-                switch $0 {
+            .navigationDestination(for: Destination.self) { destination in
+                switch destination {
                 case .verify(let phoneNumber):
                     UserProfileVerifyView(
                         mode: .phone(phoneNumber)
@@ -124,7 +124,7 @@ extension UserProfileAddPhoneView {
         guard let user else { return }
 
         do {
-            let phoneNumber = try await user.createPhoneNumber(phoneNumber)
+            let phoneNumber: PhoneNumber = try await user.createPhoneNumber(phoneNumber)
             path.append(Destination.verify(phoneNumber))
         } catch {
             self.error = error

@@ -27,7 +27,7 @@ struct UserProfileDetailView: View {
 
     var sortedEmails: [EmailAddress] {
         (user?.emailAddresses ?? [])
-            .sorted { lhs, rhs in
+            .sorted { (lhs: EmailAddress, rhs: EmailAddress) -> Bool in
                 if lhs == user?.primaryEmailAddress {
                     return true
                 } else if rhs == user?.primaryEmailAddress {
@@ -40,7 +40,7 @@ struct UserProfileDetailView: View {
 
     var sortedPhoneNumbers: [PhoneNumber] {
         (user?.phoneNumbers ?? [])
-            .sorted { lhs, rhs in
+            .sorted { (lhs: PhoneNumber, rhs: PhoneNumber) -> Bool in
                 if lhs == user?.primaryPhoneNumber {
                     return true
                 } else if rhs == user?.primaryPhoneNumber {
@@ -52,10 +52,10 @@ struct UserProfileDetailView: View {
     }
 
     var sortedExternalAccounts: [ExternalAccount] {
-        (user?.externalAccounts.filter({
-            $0.verification?.status == .verified || $0.verification?.error != nil
+        (user?.externalAccounts.filter({ (account: ExternalAccount) -> Bool in
+            account.verification?.status == .verified || account.verification?.error != nil
         }) ?? [])
-        .sorted { lhs, rhs in
+        .sorted { (lhs: ExternalAccount, rhs: ExternalAccount) -> Bool in
             lhs.createdAt < rhs.createdAt
         }
     }

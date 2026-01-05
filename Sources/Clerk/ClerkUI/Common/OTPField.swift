@@ -35,11 +35,11 @@ struct OTPField: View {
         }
         .phaseAnimator(
             [0, 10, -10, 10, -5, 5, 0], trigger: errorTrigger,
-            content: { content, offset in
+            content: { (content: AnyView, offset: CGFloat) in
                 content
                     .offset(x: offset)
             },
-            animation: { _ in
+            animation: { (phase: CGFloat) in
                 .linear(duration: 0.06)
             }
         )
@@ -53,8 +53,8 @@ struct OTPField: View {
                 .tint(.clear)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .onChange(of: code) { oldValue, newValue in
-            let previousCode = String(oldValue.prefix(numberOfInputs))
+        .onChange(of: code) { (oldValue: String, newValue: String) in
+            let previousCode: String = String(oldValue.prefix(numberOfInputs))
             self.code = String(newValue.prefix(numberOfInputs))
             if previousCode == code { return }
 
@@ -67,7 +67,7 @@ struct OTPField: View {
         }
         .onChange(
             of: fieldState,
-            { oldValue, newValue in
+            { (oldValue: FieldState, newValue: FieldState) in
                 if newValue == .error {
                     DispatchQueue.main.async {
                         errorTrigger.toggle()
@@ -88,9 +88,9 @@ struct OTPField: View {
 
         ZStack {
             if code.count > index {
-                let startIndex = code.startIndex
-                let charIndex = code.index(startIndex, offsetBy: index)
-                let charToString = String(code[charIndex])
+                let startIndex: String.Index = code.startIndex
+                let charIndex: String.Index = code.index(startIndex, offsetBy: index)
+                let charToString: String = String(code[charIndex])
                 Text(charToString)
             } else {
                 Text(verbatim: " ")
@@ -101,10 +101,10 @@ struct OTPField: View {
         .frame(maxWidth: .infinity, minHeight: 56)
         .onGeometryChange(
             for: CGSize.self,
-            of: { geometry in
+            of: { (geometry: GeometryProxy) -> CGSize in
                 geometry.size
             },
-            action: { newValue in
+            action: { (newValue: CGSize) in
                 inputSize = newValue
             }
         )
@@ -115,7 +115,7 @@ struct OTPField: View {
                     .foregroundStyle(theme.colors.primary)
                     .animation(
                         .easeInOut.speed(0.75).repeatForever(),
-                        body: { content in
+                        body: { (content: AnyView) in
                             content
                                 .opacity(cursorAnimating ? 1 : 0)
                         }

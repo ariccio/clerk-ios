@@ -94,7 +94,7 @@ public struct UserButton: View {
             UserProfileView()
                 .presentationDragIndicator(.visible)
         }
-        .onChange(of: clerk.user) { _, newValue in
+        .onChange(of: clerk.user) { (newValue: User?) in
             if newValue == nil {
                 userProfileIsPresented = false
             }
